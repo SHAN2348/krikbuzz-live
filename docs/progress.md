@@ -18,13 +18,14 @@ Branch: main | Last commit: (record after first commit)
 - [ ] 26 Dec night: cards 07-08
 - [ ] 27 Dec 10:00: cards 09-10
 - [ ] 27 Dec 16:00: cards 11-13
+- [ ] 27 Dec 17:30: one bonus (voice Ask), only if all mandatory tests pass
 - [ ] 27 Dec 20:00: deployed and submitted (buffer until 23:59)
 
 ## Tests executed
 None on this machine yet.
 
 ## Known issues / open items
-- Official problem statement (exact API contract) not yet added to the repo.
+- Response shapes for matches, predictions, leaderboard, chat and simulate are not specified; we define them.
 
 ## Exact next task
 Verify and commit CARD 00, then CARD 01 (FastAPI + Neon + GET /api/health).

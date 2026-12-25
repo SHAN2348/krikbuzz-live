@@ -1,18 +1,24 @@
 # API contract
-Source of truth: the official problem statement. Items marked TBD must be copied from it. Do not guess.
+Source: official problem statement. "Our choice" items are not specified there.
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | /api/health | none | - | TBD |
-| POST | /api/auth/signup | none | TBD | TBD |
-| POST | /api/auth/login | none | TBD | TBD |
-| GET | match retrieval (path TBD) | TBD | - | TBD |
-| GET | ball history (path TBD) | TBD | - | TBD |
-| POST | /api/matches/:id/predictions | fan | {innings, over, bucket: "0-5" or "6-10" or "11+"} | TBD |
-| GET | /api/matches/:id/leaderboard | TBD | - | TBD |
-| POST | /api/matches/:id/chat | fan | TBD | TBD (422 abusive) |
-| POST | /api/matches/:id/ask | TBD | {question} | {answer} |
-| POST | admin simulation (path TBD) | admin | TBD | TBD |
+| GET | /api/health | none | - | {"status":"ok"} |
+| POST | /api/auth/signup | none | {email,password,name} | {token,user} |
+| POST | /api/auth/login | none | {email,password} | {token,user} |
+| GET | /api/matches | our choice: none | - | shape not specified |
+| GET | /api/matches/:id/balls?since=<seq> | our choice: none | - | {"balls":[...]} every ball after seq |
+| POST | /api/matches/:id/predictions | Bearer (fan) | {innings,over,bucket} bucket 0-5, 6-10, 11+ | not specified |
+| GET | /api/matches/:id/leaderboard | our choice: none | - | not specified |
+| POST | /api/matches/:id/chat | Bearer | {text} | not specified; 422 if abusive |
+| POST | /api/matches/:id/ask | our choice: none | {question} | {"answer":"..."} |
+| POST | /api/matches/:id/simulate | admin only | not specified | not specified |
 
-WebSocket: `/ws?matchId=demo&since=0`, JSON messages with integer `seq`. Message shape: TBD.
-Errors: rate limit (chat: 5 messages / 10 s per fan), auth, validation - formats TBD.
+## WebSocket
+`/ws?matchId=<id>&since=<seq>`
+Every ball: JSON with "type":"ball" and an increasing integer "seq".
+Our choice: "commentary" messages carry the ball's seq as "ball_seq"; "chat" messages have no seq.
+
+## Our choices for errors
+401 missing/invalid token, 403 wrong role, 409 duplicate prediction or locked over,
+422 validation or abusive chat, 429 chat rate limit (5 messages per 10 s).

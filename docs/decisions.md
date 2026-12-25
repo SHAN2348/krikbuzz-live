@@ -6,4 +6,8 @@
 | 3 | Batched/prioritised AI commentary with labelled template fallback | one LLM call per ball | ~28,800+ balls/day exceeds free quotas |
 | 4 | `cycle` on innings | resetting data each loop | looping demo keeps history and fair predictions |
 | 5 | Argon2 for passwords | bcrypt | modern, memory-hard |
+| 6 | Over numbers are 1-based; any over not yet started can be predicted | next over only | statement does not specify; server still enforces the lock |
+| 7 | "3 for the next one" = the adjacent bucket | - | 6-10 is adjacent to both; 0-5 vs 11+ scores 0 |
+| 8 | Backend and database in the same region (Singapore) | other regions | 1 s delivery target, fans in India |
+
 AI provider: not chosen yet (CARD 09).
