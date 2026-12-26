@@ -66,6 +66,11 @@ class Hub:
         """Events without a seq (chat, commentary). Call from the event loop."""
         self._deliver(match_id, (None, json.dumps(message)))
 
+    def broadcast_threadsafe(self, match_id: str, message: dict) -> None:
+        """broadcast() for code running outside the event loop."""
+        if self._loop and not self._loop.is_closed():
+            self._loop.call_soon_threadsafe(self.broadcast, match_id, message)
+
     def _deliver(self, match_id: str, item: tuple[int | None, str]) -> None:
         room = self.rooms.get(match_id, set())
         for client in list(room):

@@ -20,4 +20,6 @@
 
 | 14 | Score an over in the same transaction as its last ball | background job | exactly once, never lost |
 
-AI provider: not chosen yet (CARD 09).
+| 15 | Word filter, then Groq moderation; stricter local rules if AI fails | reject all chat when AI is down | chat keeps working without accepting obvious abuse |
+
+AI provider: Groq free tier, openai/gpt-oss-20b. No paid fallback.

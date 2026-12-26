@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 120
     admin_email: str = ""
     admin_password: str = ""
+    groq_api_key: str = ""  # empty = AI off, local rules only
+    groq_model: str = "openai/gpt-oss-20b"
     simulator_enabled: bool = True
     sim_ball_interval_seconds: float = Field(2.5, gt=0, le=3)  # at least one ball per 3 s
     sim_keep_cycles: int = Field(2, ge=1)  # ball history kept for this many demo loops

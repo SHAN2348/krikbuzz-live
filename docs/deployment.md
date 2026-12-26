@@ -7,7 +7,8 @@
 | AI | Groq or Gemini free tier | low daily request caps; confirm in your own console |
 
 Always-on demo on Neon: 0.25 CU x 24 h x 30 days = 180 CU-hours, above the 100 free.
-Continuous writing would use the allowance in about 16 days. Fine for an evaluation window, not forever.
+Continuous writing would use one month's allowance in about 16 days; it resets monthly.
+Keep-alive pings: on during judging only, off afterwards so the server and database can sleep.
 Do not use Render's free Postgres (expires after 30 days).
 
 Environment variables: see .env.example. Build steps: added in CARD 15.

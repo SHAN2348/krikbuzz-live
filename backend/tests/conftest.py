@@ -7,6 +7,15 @@ from app.database import get_db, get_engine
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def no_real_ai(monkeypatch):
+    """Tests never call the AI provider or spend quota."""
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def session(monkeypatch):
     """A real database session whose changes are all rolled back."""

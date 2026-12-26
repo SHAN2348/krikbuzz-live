@@ -36,3 +36,8 @@ POST returns {id, innings, over, bucket, cycle}. 409 if locked or already predic
 An over is locked from its first delivery. An over cut short by the innings ending is scored.
 GET leaderboard: {"leaderboard":[{rank,userId,name,points,exact,scored}]} (all demo loops).
 Extra: GET /api/matches/:id/predictions/me (current loop).
+
+## Chat
+POST returns {type,id,matchId,userId,name,text,createdAt,moderation}. 422 blocked, 429 over the limit.
+The same object (without moderation) is sent on /ws with "type":"chat" and no seq.
+Extra: GET /api/matches/:id/chat?limit=50 -> {"messages":[...]}.
