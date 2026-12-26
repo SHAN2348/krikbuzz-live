@@ -1,10 +1,28 @@
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routes import auth, matches
+from app.simulator import run_simulator
 
-app = FastAPI(title="Krikbuzz Live")
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    stop = asyncio.Event()
+    task = None
+    if settings.simulator_enabled:
+        task = asyncio.create_task(run_simulator(stop, settings.sim_ball_interval_seconds))
+    yield
+    stop.set()
+    if task:
+        await task  # let the current ball finish saving
+
+
+app = FastAPI(title="Krikbuzz Live", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

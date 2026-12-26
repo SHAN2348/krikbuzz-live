@@ -1,9 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import simulator
 from app.database import get_db
-from app.models import Match
+from app.deps import require_admin
+from app.models import Innings, Match, User
 from app.services import match_service
 
 router = APIRouter(prefix="/api/matches", tags=["matches"])
@@ -31,3 +34,18 @@ def get_match(match: Match = Depends(find_match), db: Session = Depends(get_db))
 def get_balls(since: int = Query(0, ge=0), match: Match = Depends(find_match),
               db: Session = Depends(get_db)) -> dict:
     return {"balls": match_service.balls_since(db, match.id, since)}
+
+
+class SimulateIn(BaseModel):
+    balls: int = Field(1, ge=1, le=36)
+
+
+@router.post("/{match_id}/simulate")
+def simulate(body: SimulateIn | None = None, match: Match = Depends(find_match),
+             db: Session = Depends(get_db), _: User = Depends(require_admin)) -> dict:
+    """Admin only: bowl one or more balls now."""
+    messages = []
+    for _ball in range(body.balls if body else 1):
+        ball = simulator.step(db, match.id)
+        messages.append(match_service.ball_message(ball, db.get(Innings, ball.innings_id)))
+    return {"balls": messages}

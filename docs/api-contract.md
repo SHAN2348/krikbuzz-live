@@ -12,7 +12,7 @@ Source: official problem statement. "Our choice" items are not specified there.
 | GET | /api/matches/:id/leaderboard | our choice: none | - | not specified |
 | POST | /api/matches/:id/chat | Bearer | {text} | not specified; 422 if abusive |
 | POST | /api/matches/:id/ask | our choice: none | {question} | {"answer":"..."} |
-| POST | /api/matches/:id/simulate | admin only | not specified | not specified |
+| POST | /api/matches/:id/simulate | admin only | our choice: optional {"balls":1..36} | {"balls":[...]} |
 
 ## WebSocket
 `/ws?matchId=<id>&since=<seq>`
@@ -27,3 +27,5 @@ Our choice: "commentary" messages carry the ball's seq as "ballSeq"; "chat" mess
 type, seq, matchId, cycle, innings, battingTeam, over, ball, batter, nonStriker, bowler,
 runs, runsBat, extraRuns, extraType, wicket, dismissal, playerOut, commentary,
 score {runs, wickets, overs, runRate}. `over` is 1-based; wides and no-balls repeat the ball number.
+
+Ball history is kept for the last 5 demo loops (SIM_KEEP_CYCLES). `seq` never restarts.

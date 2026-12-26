@@ -13,4 +13,7 @@
 | 9 | Synchronous SQLAlchemy, database work in threads | async engine | simpler on Windows; event loop stays free |
 | 10 | Constraints enforce no duplicate seq, prediction or score | application checks only | safe under concurrent requests |
 
+| 11 | Simulator state derived from the last stored ball | in-memory state | survives restarts |
+| 12 | Keep balls for 5 loops; keep innings, predictions, points | keep everything | 1 GB free storage, small replay from seq 0 |
+
 AI provider: not chosen yet (CARD 09).
