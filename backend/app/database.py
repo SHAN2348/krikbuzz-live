@@ -18,6 +18,7 @@ def get_engine() -> Engine:
         pool_size=5,
         max_overflow=5,
         pool_pre_ping=True,  # replace connections Neon closed while asleep
+        pool_use_lifo=True,  # reuse the warmest connection
         pool_recycle=300,
         connect_args={"connect_timeout": 15},
     )

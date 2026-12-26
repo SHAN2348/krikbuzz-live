@@ -100,13 +100,15 @@ class Hub:
                     log.error("Publish failed: %s", type(exc).__name__)
 
     async def subscribe(self, match_id: str) -> tuple[Client, int]:
+        """Join a room. Only the first fan of a match needs a database query."""
         async with self._lock:
-            latest = await asyncio.to_thread(self.fetch_last_seq, match_id)
+            latest = self.cursors.get(match_id)
             if latest is None:
-                raise LookupError(match_id)
-            client = Client(self.queue_size)
-            if not self.rooms.get(match_id):
+                latest = await asyncio.to_thread(self.fetch_last_seq, match_id)
+                if latest is None:
+                    raise LookupError(match_id)
                 self.cursors[match_id] = latest
+            client = Client(self.queue_size)
             self.rooms.setdefault(match_id, set()).add(client)
             return client, latest
 
@@ -124,11 +126,15 @@ class Hub:
         # 1. Join first, so balls saved from now on are queued for this client.
         client, latest = await self.subscribe(match_id)
         try:
-            sent = latest if since is None else min(since, latest)
-            # 2. Replay from the database.
-            for message in await asyncio.to_thread(self.fetch_since, match_id, sent):
-                await send(json.dumps(message))
-                sent = message["seq"]
+            sent = latest if since is None else since
+            if sent > latest:  # ahead of what we published: check the database
+                sent = min(sent, await asyncio.to_thread(self.fetch_last_seq, match_id))
+            # 2. Replay from the database. Not needed if nothing was missed:
+            #    everything after `latest` arrives through the queue.
+            if since is not None and sent <= latest:
+                for message in await asyncio.to_thread(self.fetch_since, match_id, sent):
+                    await send(json.dumps(message))
+                    sent = message["seq"]
             # 3. Live, skipping anything the replay already covered.
             while (item := await client.queue.get()) is not None:
                 seq, text = item

@@ -1,6 +1,7 @@
 """Hub tests with an in-memory ball store: fast, and race conditions can be forced."""
 import asyncio
 import json
+import time
 from contextlib import asynccontextmanager
 
 import pytest
@@ -180,3 +181,28 @@ def test_websocket_route(monkeypatch):
             with pytest.raises(WebSocketDisconnect) as closed:
                 socket.receive_json()
             assert closed.value.code == 1008
+
+
+def test_fifty_joins_need_only_one_database_query():
+    store = Store(3)
+    calls = []
+
+    def slow_last(match_id):  # a distant database
+        calls.append(1)
+        time.sleep(0.2)
+        return store.last(match_id)
+
+    async def main():
+        hub = Hub(store.since, slow_last, poll_seconds=0.01)
+        hub.start()
+        fans = [Fan() for _ in range(50)]
+        tasks = [join(hub, f) for f in fans]
+        await asyncio.sleep(0.5)
+        assert len(hub.rooms["demo"]) == 50 and len(calls) == 1
+        store.bowl()
+        await asyncio.sleep(0.1)
+        assert all(f.seqs == [4] for f in fans)
+        [t.cancel() for t in tasks]
+        await hub.stop()
+
+    asyncio.run(main())
