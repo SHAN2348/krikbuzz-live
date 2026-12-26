@@ -1,31 +1,28 @@
 # Progress
 
-Current phase: CARD 00 - Project foundation (awaiting verification)
-Branch: main | Last commit: (record after first commit)
+Current phase: CARD 02 - Database (awaiting verification)
+Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
-- [ ] 00 Foundation      - [ ] 01 Backend        - [ ] 02 Database
+- [x] 00 Foundation      - [x] 01 Backend        - [ ] 02 Database
 - [ ] 03 Auth            - [ ] 04 Scoring        - [ ] 05 Simulator
 - [ ] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
 - [ ] 09 AI commentary   - [ ] 10 Ask AI         - [ ] 11 Frontend
 - [ ] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
-- [ ] 15 Deployment      - [ ] 16 Bonus (only if all above pass)
+- [ ] 15 Deployment      - [ ] 16 Bonus
 
-## Deadline checklist (IST)
-- [ ] 25 Dec night: cards 00-01
-- [ ] 26 Dec 12:00: cards 02-04 + backend skeleton deployed
-- [ ] 26 Dec 18:00: cards 05-06
-- [ ] 26 Dec night: cards 07-08
-- [ ] 27 Dec 10:00: cards 09-10
-- [ ] 27 Dec 16:00: cards 11-13
-- [ ] 27 Dec 17:30: one bonus (voice Ask), only if all mandatory tests pass
-- [ ] 27 Dec 20:00: deployed and submitted (buffer until 23:59)
+## Revised schedule (IST) - behind the original plan
+- [ ] 26 Dec night: 02, 03
+- [ ] 27 Dec 07:00-12:00: 04, 05, 06 + backend deployed
+- [ ] 27 Dec 12:00-16:00: 07, 08, 09, 10
+- [ ] 27 Dec 16:00-19:30: 11, 12
+- [ ] 27 Dec 19:30-22:00: 13, 14, 15, submit (buffer until 23:59)
+Deferred: bonus (only if time remains), Redis scaling, innings summary.
 
 ## Tests executed
-None on this machine yet.
-
-## Known issues / open items
-- Response shapes for matches, predictions, leaderboard, chat and simulate are not specified; we define them.
+| Date | Card | Test | Result |
+|---|---|---|---|
+| 26 Dec | 01 | pytest (3), Neon check, health on Windows | pass |
 
 ## Exact next task
-Verify and commit CARD 00, then CARD 01 (FastAPI + Neon + GET /api/health).
+Apply migration 0001 to Neon, run tests, commit CARD 02, then CARD 03 (signup, login, roles).

@@ -10,4 +10,7 @@
 | 7 | "3 for the next one" = the adjacent bucket | - | 6-10 is adjacent to both; 0-5 vs 11+ scores 0 |
 | 8 | Backend and database in the same region (Singapore) | other regions | 1 s delivery target, fans in India |
 
+| 9 | Synchronous SQLAlchemy, database work in threads | async engine | simpler on Windows; event loop stays free |
+| 10 | Constraints enforce no duplicate seq, prediction or score | application checks only | safe under concurrent requests |
+
 AI provider: not chosen yet (CARD 09).
