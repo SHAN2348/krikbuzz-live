@@ -12,3 +12,9 @@ Keep-alive pings: on during judging only, off afterwards so the server and datab
 Do not use Render's free Postgres (expires after 30 days).
 
 Environment variables: see .env.example. Build steps: added in CARD 15.
+
+## AI quota (check console.groq.com/settings/limits)
+Optional variables: GROQ_COMMENTARY_MODEL (default openai/gpt-oss-120b),
+COMMENTARY_INTERVAL_SECONDS (default 30). At 100 requests/day, 30 s batches give
+about 50 minutes of AI commentary a day; after that lines are labelled templates.
+Raise the interval to stretch it.

@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.commentary import run_commentary
 from app.config import get_settings
 from app.realtime import hub
 from app.routes import auth, chat, matches, predictions, ws
+from app.services.match_service import DEMO_ID
 from app.simulator import run_simulator
 
 @asynccontextmanager
@@ -18,10 +20,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     hub.start()
     if settings.simulator_enabled:
         task = asyncio.create_task(run_simulator(stop, settings.sim_ball_interval_seconds, hub.notify))
+    narrator = asyncio.create_task(run_commentary(stop, hub, DEMO_ID))
     yield
     stop.set()
     if task:
         await task  # let the current ball finish saving
+    narrator.cancel()  # never delay shutdown for an AI reply
+    await asyncio.gather(narrator, return_exceptions=True)
     await hub.stop()
 
 

@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import simulator
+from app import commentary, simulator
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Innings, Match, User
@@ -34,6 +34,7 @@ def get_match(match: Match = Depends(find_match), db: Session = Depends(get_db))
 @router.get("/{match_id}/balls")
 def get_balls(since: int = Query(0, ge=0), match: Match = Depends(find_match),
               db: Session = Depends(get_db)) -> dict:
+    commentary.mark_viewed(match.id)  # someone is reading: worth spending AI quota
     return {"balls": match_service.balls_since(db, match.id, since)}
 
 

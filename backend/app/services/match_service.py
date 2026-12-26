@@ -86,6 +86,7 @@ def ball_message(ball: Ball, innings: Innings) -> dict:
         "extraRuns": ball.extra_runs, "extraType": ball.extra_type,
         "wicket": ball.is_wicket, "dismissal": ball.dismissal, "playerOut": ball.player_out,
         "commentary": ball.commentary,
+        "commentarySource": None if ball.commentary is None else ball.commentary_status,
         "score": {"runs": ball.score_runs, "wickets": ball.score_wickets,
                   "overs": overs_text(ball.score_legal_balls),
                   "runRate": run_rate(ball.score_runs, ball.score_legal_balls)},

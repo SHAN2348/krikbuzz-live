@@ -21,5 +21,6 @@
 | 14 | Score an over in the same transaction as its last ball | background job | exactly once, never lost |
 
 | 15 | Word filter, then Groq moderation; stricter local rules if AI fails | reject all chat when AI is down | chat keeps working without accepting obvious abuse |
+| 16 | Commentary on gpt-oss-120b, batches every 30 s, only while watched; model sees placeholders, lines are fact-checked | one call per ball | free quota about 100 requests/day per model; no invented names or numbers |
 
 AI provider: Groq free tier, openai/gpt-oss-20b. No paid fallback.

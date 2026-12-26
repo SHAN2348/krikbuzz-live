@@ -19,6 +19,11 @@ Source: official problem statement. "Our choice" items are not specified there.
 Every ball: JSON with "type":"ball" and an increasing integer "seq".
 Our choice: "commentary" messages carry the ball's seq as "ballSeq"; "chat" messages have no seq.
 
+Commentary arrives after its ball:
+{"type":"commentary","matchId","ballSeq","text","source"} where source is "ai" or "template".
+Ball objects also carry `commentary` and `commentarySource` (both null until written).
+A client that reconnects should refetch /balls?since=<oldest ball without commentary, minus 1>.
+
 ## Our choices for errors
 401 missing/invalid token, 403 wrong role, 409 duplicate prediction or locked over,
 422 validation or abusive chat, 429 chat rate limit (5 messages per 10 s).

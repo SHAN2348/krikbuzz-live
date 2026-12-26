@@ -21,10 +21,13 @@ async def match_socket(websocket: WebSocket, match_id: str = Query("", alias="ma
     await websocket.accept()
     sender = asyncio.create_task(hub.stream(match_id, since, websocket.send_text))
     receiver = asyncio.create_task(wait_for_disconnect(websocket))
-    done, pending = await asyncio.wait({sender, receiver}, return_when=asyncio.FIRST_COMPLETED)
-    for task in pending:
-        task.cancel()
-    await asyncio.gather(*pending, return_exceptions=True)
+    try:
+        done, _ = await asyncio.wait({sender, receiver}, return_when=asyncio.FIRST_COMPLETED)
+    finally:  # also runs if this handler itself is cancelled
+        sender.cancel()
+        receiver.cancel()
+        # wait(), not gather(): it keeps our own cancellation intact
+        await asyncio.wait({sender, receiver})
     error = sender.exception() if sender in done else None  # always collect it
     if receiver in done:
         return  # the fan has gone

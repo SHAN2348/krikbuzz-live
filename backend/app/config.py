@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     admin_password: str = ""
     groq_api_key: str = ""  # empty = AI off, local rules only
     groq_model: str = "openai/gpt-oss-20b"
+    # a different model, so commentary does not use up the chat moderation quota
+    groq_commentary_model: str = "openai/gpt-oss-120b"
+    commentary_interval_seconds: float = Field(30, ge=6)
     simulator_enabled: bool = True
     sim_ball_interval_seconds: float = Field(2.5, gt=0, le=3)  # at least one ball per 3 s
     sim_keep_cycles: int = Field(2, ge=1)  # ball history kept for this many demo loops
