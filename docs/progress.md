@@ -1,10 +1,10 @@
 # Progress
 
-Current phase: CARD 02 - Database (awaiting verification)
+Current phase: CARD 03 - Auth and roles (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
-- [x] 00 Foundation      - [x] 01 Backend        - [ ] 02 Database
+- [x] 00 Foundation      - [x] 01 Backend        - [x] 02 Database
 - [ ] 03 Auth            - [ ] 04 Scoring        - [ ] 05 Simulator
 - [ ] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
 - [ ] 09 AI commentary   - [ ] 10 Ask AI         - [ ] 11 Frontend
@@ -23,6 +23,7 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 | Date | Card | Test | Result |
 |---|---|---|---|
 | 26 Dec | 01 | pytest (3), Neon check, health on Windows | pass |
+| 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
 
 ## Exact next task
-Apply migration 0001 to Neon, run tests, commit CARD 02, then CARD 03 (signup, login, roles).
+Set JWT_SECRET, run tests, create admin, commit CARD 03. Then CARD 04 (cricket scoring).

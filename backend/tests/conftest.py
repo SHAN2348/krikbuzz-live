@@ -1,0 +1,29 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.database import get_db, get_engine
+from app.main import app
+
+
+@pytest.fixture
+def session(monkeypatch):
+    """A real database session whose changes are all rolled back."""
+    if not get_settings().database_url:
+        pytest.skip("no DATABASE_URL")
+    monkeypatch.setenv("JWT_SECRET", "test-only-secret-that-is-long-enough-123456")
+    get_settings.cache_clear()
+    with get_engine().connect() as conn:
+        outer = conn.begin()
+        with Session(conn, join_transaction_mode="create_savepoint") as db:
+            yield db
+        outer.rollback()
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def client(session):
+    app.dependency_overrides[get_db] = lambda: session
+    yield TestClient(app)
+    app.dependency_overrides.clear()

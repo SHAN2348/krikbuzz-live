@@ -12,6 +12,10 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     cors_origins: str = "http://localhost:5173"
+    jwt_secret: str = ""
+    jwt_expire_minutes: int = 120
+    admin_email: str = ""
+    admin_password: str = ""
 
     @field_validator("database_url")
     @classmethod

@@ -1,6 +1,9 @@
+from collections.abc import Iterator
 from functools import lru_cache
 
+
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
 
@@ -23,3 +26,9 @@ def get_engine() -> Engine:
 def check_connection() -> str:
     with get_engine().connect() as conn:
         return conn.execute(text("select version()")).scalar_one()
+
+
+def get_db() -> Iterator[Session]:
+    """One database session per request."""
+    with Session(get_engine()) as session:
+        yield session
