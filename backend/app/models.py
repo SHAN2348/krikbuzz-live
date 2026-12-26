@@ -87,6 +87,10 @@ class Ball(Base):
     is_wicket: Mapped[bool] = mapped_column(server_default=text("false"))
     dismissal: Mapped[str | None] = mapped_column(String(30))
     player_out: Mapped[str | None] = mapped_column(String(80))
+    # Innings score just after this ball, so every message and replay is self-contained.
+    score_runs: Mapped[int] = mapped_column(server_default=text("0"))
+    score_wickets: Mapped[int] = mapped_column(server_default=text("0"))
+    score_legal_balls: Mapped[int] = mapped_column(server_default=text("0"))
     commentary: Mapped[str | None] = mapped_column(String(300))
     commentary_status: Mapped[str] = mapped_column(String(10), server_default="pending")
     created_at: Mapped[datetime] = created_column()

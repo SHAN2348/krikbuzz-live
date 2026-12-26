@@ -1,11 +1,11 @@
 # Progress
 
-Current phase: CARD 03 - Auth and roles (awaiting verification)
+Current phase: CARD 04 - Cricket scoring (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
 - [x] 00 Foundation      - [x] 01 Backend        - [x] 02 Database
-- [ ] 03 Auth            - [ ] 04 Scoring        - [ ] 05 Simulator
+- [x] 03 Auth            - [ ] 04 Scoring        - [ ] 05 Simulator
 - [ ] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
 - [ ] 09 AI commentary   - [ ] 10 Ask AI         - [ ] 11 Frontend
 - [ ] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
@@ -23,7 +23,9 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 | Date | Card | Test | Result |
 |---|---|---|---|
 | 26 Dec | 01 | pytest (3), Neon check, health on Windows | pass |
+| 26 Dec | 03 | auth and role tests (11 total) | pass |
 | 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
 
 ## Exact next task
-Set JWT_SECRET, run tests, create admin, commit CARD 03. Then CARD 04 (cricket scoring).
+Apply migration 0002, run tests, seed demo, commit CARD 04. Then CARD 05 (simulator).
+Open: decide how many old demo loops to keep (storage and size of since=0).
