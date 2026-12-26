@@ -7,16 +7,16 @@
 
 ## Ball pipeline
 1. One transaction: lock match row, seq = last_seq + 1, insert ball, update innings, commit.
-2. Publish the ball to each client's bounded queue (never await a slow client).
-3. Queue commentary for the AI worker; publish it later as a separate event.
+2. Notify the hub. It reads balls after its last published seq from the database, in order.
+3. It puts each on every fan's bounded queue (never waits for a slow fan).
+Reading from the database means two writers (simulator, admin) cannot publish out of order.
 
 ## Reconnect (no gaps, no duplicates)
 `/ws?matchId=demo&since=N`
-1. Register the client's live queue FIRST (live events buffer there).
-2. Read balls with seq > N from the database and send them in order.
-3. Drain the queue, skipping seq <= last sent. Then stream live.
-The client also ignores any seq it has already processed.
-A client whose queue overflows is disconnected and recovers through replay.
+1. The fan joins the room FIRST, so new balls queue up.
+2. Replay balls with seq > N from the database.
+3. Send queued live balls, skipping seq <= last sent.
+No `since` means live only. A fan whose queue fills is closed (1013) and recovers by replay.
 
 ## AI
 - Numbers come from SQL/Python. The LLM only words verified facts.

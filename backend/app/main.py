@@ -6,7 +6,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routes import auth, matches
+from app.realtime import hub
+from app.routes import auth, matches, ws
 from app.simulator import run_simulator
 
 @asynccontextmanager
@@ -14,12 +15,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     stop = asyncio.Event()
     task = None
+    hub.start()
     if settings.simulator_enabled:
-        task = asyncio.create_task(run_simulator(stop, settings.sim_ball_interval_seconds))
+        task = asyncio.create_task(run_simulator(stop, settings.sim_ball_interval_seconds, hub.notify))
     yield
     stop.set()
     if task:
         await task  # let the current ball finish saving
+    await hub.stop()
 
 
 app = FastAPI(title="Krikbuzz Live", lifespan=lifespan)
@@ -33,6 +36,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(matches.router)
+app.include_router(ws.router)
 
 
 @app.get("/api/health")

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     admin_password: str = ""
     simulator_enabled: bool = True
     sim_ball_interval_seconds: float = Field(2.5, gt=0, le=3)  # at least one ball per 3 s
-    sim_keep_cycles: int = Field(5, ge=1)  # ball history kept for this many demo loops
+    sim_keep_cycles: int = Field(2, ge=1)  # ball history kept for this many demo loops
 
     @field_validator("database_url")
     @classmethod

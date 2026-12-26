@@ -7,6 +7,7 @@ from app import simulator
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Innings, Match, User
+from app.realtime import hub
 from app.services import match_service
 
 router = APIRouter(prefix="/api/matches", tags=["matches"])
@@ -48,4 +49,5 @@ def simulate(body: SimulateIn | None = None, match: Match = Depends(find_match),
     for _ball in range(body.balls if body else 1):
         ball = simulator.step(db, match.id)
         messages.append(match_service.ball_message(ball, db.get(Innings, ball.innings_id)))
+    hub.notify()
     return {"balls": messages}

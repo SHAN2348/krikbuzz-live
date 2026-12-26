@@ -28,4 +28,5 @@ type, seq, matchId, cycle, innings, battingTeam, over, ball, batter, nonStriker,
 runs, runsBat, extraRuns, extraType, wicket, dismissal, playerOut, commentary,
 score {runs, wickets, overs, runRate}. `over` is 1-based; wides and no-balls repeat the ball number.
 
-Ball history is kept for the last 5 demo loops (SIM_KEEP_CYCLES). `seq` never restarts.
+Ball history is kept for the last 2 demo loops (SIM_KEEP_CYCLES). `seq` never restarts.
+No `since` on /ws: live balls only. Close codes: 1008 unknown match, 1013 too slow.

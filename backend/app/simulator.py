@@ -6,6 +6,7 @@ last stored ball, so a restart continues exactly where it stopped.
 import asyncio
 import logging
 import random
+from collections.abc import Callable
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -111,7 +112,8 @@ def _demo_step() -> Ball:
         return step(db)
 
 
-async def run_simulator(stop: asyncio.Event, interval: float) -> None:
+async def run_simulator(stop: asyncio.Event, interval: float,
+                        on_ball: Callable[[], None] = lambda: None) -> None:
     """One ball every `interval` seconds until asked to stop."""
     loop = asyncio.get_running_loop()
     next_at = loop.time()
@@ -119,6 +121,7 @@ async def run_simulator(stop: asyncio.Event, interval: float) -> None:
     while not stop.is_set():
         try:
             await asyncio.to_thread(_demo_step)  # keeps the event loop free
+            on_ball()  # tell the WebSocket hub there is something to send
         except Exception as exc:  # a database blip must not end the match
             log.error("Simulator step failed: %s", type(exc).__name__)
         next_at = max(next_at + interval, loop.time())

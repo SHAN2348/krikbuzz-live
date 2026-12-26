@@ -1,11 +1,11 @@
 # Progress
 
-Current phase: CARD 05 - Simulator (awaiting verification)
+Current phase: CARD 06 - WebSocket engine (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
 - [x] 00 Foundation      - [x] 01 Backend        - [x] 02 Database
-- [x] 03 Auth            - [x] 04 Scoring        - [ ] 05 Simulator
+- [x] 03 Auth            - [x] 04 Scoring        - [x] 05 Simulator
 - [ ] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
 - [ ] 09 AI commentary   - [ ] 10 Ask AI         - [ ] 11 Frontend
 - [ ] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
@@ -27,4 +27,4 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 | 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
 
 ## Exact next task
-Run tests, watch the demo run, commit CARD 05. Then CARD 06 (WebSocket) and deploy (needs approval to push).
+Run tests and scripts/ws_check.py, commit CARD 06, push (after approval) and deploy to Render.
