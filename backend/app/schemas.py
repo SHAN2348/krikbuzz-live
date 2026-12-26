@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -28,3 +30,9 @@ class UserOut(BaseModel):
 class AuthOut(BaseModel):
     token: str
     user: UserOut
+
+
+class PredictionIn(BaseModel):
+    innings: int = Field(ge=1, le=2)
+    over: int = Field(ge=1, le=20)
+    bucket: Literal["0-5", "6-10", "11+"]

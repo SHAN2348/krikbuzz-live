@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Ball, Innings, Match
 from app.scoring import Delivery, innings_finished, overs_text, run_rate
+from app.services.over_scoring import score_over
 
 DEMO_ID = "demo"
 DEMO_TEAMS = ("Mumbai Mavericks", "Chennai Chargers")
@@ -67,6 +68,9 @@ def record_ball(db: Session, match_id: str, delivery: Delivery,
         score_legal_balls=innings.legal_balls,
     )
     db.add(ball)
+    over_done = delivery.is_legal and innings.legal_balls % 6 == 0
+    if over_done or innings.completed:  # same transaction as the ball: exactly once
+        score_over(db, innings.id, over_number)
     db.commit()
     return ball
 

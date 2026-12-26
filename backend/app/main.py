@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.realtime import hub
-from app.routes import auth, matches, ws
+from app.routes import auth, matches, predictions, ws
 from app.simulator import run_simulator
 
 @asynccontextmanager
@@ -37,6 +37,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(matches.router)
 app.include_router(ws.router)
+app.include_router(predictions.router)
 
 
 @app.get("/api/health")

@@ -18,4 +18,6 @@
 
 | 13 | Hub publishes by reading the DB after its cursor | pass saved objects to the hub | strict order with several writers |
 
+| 14 | Score an over in the same transaction as its last ball | background job | exactly once, never lost |
+
 AI provider: not chosen yet (CARD 09).

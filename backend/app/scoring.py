@@ -49,3 +49,16 @@ def run_rate(runs: int, legal_balls: int) -> float:
 def innings_finished(runs: int, wickets: int, legal_balls: int, target: int | None = None) -> bool:
     chased = target is not None and runs >= target
     return chased or wickets >= MAX_WICKETS or legal_balls >= MAX_OVERS * 6
+
+
+BUCKETS = ("0-5", "6-10", "11+")
+
+
+def bucket_for(runs: int) -> str:
+    return "0-5" if runs <= 5 else "6-10" if runs <= 10 else "11+"
+
+
+def prediction_points(predicted: str, runs: int) -> int:
+    """10 for the right bucket, 3 for the one next to it, otherwise 0."""
+    distance = abs(BUCKETS.index(predicted) - BUCKETS.index(bucket_for(runs)))
+    return {0: 10, 1: 3}.get(distance, 0)

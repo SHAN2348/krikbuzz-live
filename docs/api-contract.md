@@ -30,3 +30,9 @@ score {runs, wickets, overs, runRate}. `over` is 1-based; wides and no-balls rep
 
 Ball history is kept for the last 2 demo loops (SIM_KEEP_CYCLES). `seq` never restarts.
 No `since` on /ws: live balls only. Close codes: 1008 unknown match, 1013 too slow.
+
+## Predictions
+POST returns {id, innings, over, bucket, cycle}. 409 if locked or already predicted.
+An over is locked from its first delivery. An over cut short by the innings ending is scored.
+GET leaderboard: {"leaderboard":[{rank,userId,name,points,exact,scored}]} (all demo loops).
+Extra: GET /api/matches/:id/predictions/me (current loop).

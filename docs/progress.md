@@ -1,12 +1,12 @@
 # Progress
 
-Current phase: CARD 06 - WebSocket engine (awaiting verification)
+Current phase: CARD 07 - Predictions (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
 - [x] 00 Foundation      - [x] 01 Backend        - [x] 02 Database
 - [x] 03 Auth            - [x] 04 Scoring        - [x] 05 Simulator
-- [ ] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
+- [x] 06 WebSocket       - [ ] 07 Predictions    - [ ] 08 Chat
 - [ ] 09 AI commentary   - [ ] 10 Ask AI         - [ ] 11 Frontend
 - [ ] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
 - [ ] 15 Deployment      - [ ] 16 Bonus
@@ -26,5 +26,9 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 | 26 Dec | 03 | auth and role tests (11 total) | pass |
 | 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
 
+## Live deployment
+https://krikbuzz-live-global.onrender.com
+26 Dec: ws_check with 50 fans passed (2.50 s per ball, 54 ms spread, clean replay).
+
 ## Exact next task
-Run tests and scripts/ws_check.py, commit CARD 06, push (after approval) and deploy to Render.
+Run tests, commit and push CARD 07. Then CARD 08 (chat).
