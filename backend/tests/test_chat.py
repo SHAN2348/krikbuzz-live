@@ -60,7 +60,7 @@ def test_rate_limit_window():
 
 def test_post_broadcasts_and_is_stored(client, match, monkeypatch):
     sent = []
-    monkeypatch.setattr(chat.hub, "broadcast_threadsafe", lambda m, data: sent.append(data))
+    monkeypatch.setattr(chat.cluster, "broadcast_threadsafe", lambda m, data: sent.append(data))
     response = say(client, match, fan(client), "  Come on!  ")
     assert response.status_code == 200 and response.json()["text"] == "Come on!"
     assert [(m["type"], m["text"]) for m in sent] == [("chat", "Come on!")]

@@ -9,10 +9,11 @@ from app.main import app
 
 @pytest.fixture(autouse=True)
 def no_real_ai(monkeypatch, tmp_path):
+    """Tests never call the AI provider, spend quota or touch the real Redis."""
     # tests must not depend on the phrase bank committed to the repo
     monkeypatch.setattr("app.commentary.PHRASES_FILE", tmp_path / "phrases.json")
-    """Tests never call the AI provider or spend quota."""
     monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("REDIS_URL", "")  # nor the real Redis
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

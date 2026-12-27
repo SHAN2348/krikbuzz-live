@@ -24,6 +24,8 @@ No `since` means live only. A fan whose queue fills is closed (1013) and recover
 - Quota or provider failure: template commentary built from ball data, marked source=template.
 - Moderation failure: strict local filter, links refused.
 
+## Several instances (optional, `REDIS_URL`)
+`app/cluster.py`: Redis pub/sub relays events, a Redis lock elects the simulator leader.
+
 ## Scaling (later, not built)
-Redis/Postgres pub-sub between instances, a single leader for the simulator,
-connection pooling, read caching. 100,000 fans is NOT claimed. One process is the first limit.
+A load balancer, connection pooling, read caching. 100,000 fans is NOT claimed. One process is the first limit.

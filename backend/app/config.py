@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # tried in order; each model has its own free daily quota
     groq_commentary_model: str = "openai/gpt-oss-120b,qwen/qwen3.8-27b"
     commentary_interval_seconds: float = Field(30, ge=6)
+    redis_url: str = ""  # set it to run several instances; empty = one instance
     simulator_enabled: bool = True
     sim_ball_interval_seconds: float = Field(2.5, gt=0, le=3)  # at least one ball per 3 s
     sim_keep_cycles: int = Field(100, ge=1)  # ball history kept for this many demo loops

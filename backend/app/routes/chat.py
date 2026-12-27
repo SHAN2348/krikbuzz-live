@@ -2,17 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.cluster import cluster
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import ChatMessage, Match, User
 from app.moderation import moderate
 from app.ratelimit import RateLimiter
-from app.realtime import hub
 from app.routes.matches import find_match
 from app.schemas import ChatIn
 
 router = APIRouter(prefix="/api/matches/{match_id}/chat", tags=["chat"])
-limiter = RateLimiter(limit=5, window=10)
+limiter = RateLimiter(limit=5, window=10, name="chat")
 
 
 def chat_message(message: ChatMessage, name: str) -> dict:
@@ -36,7 +36,7 @@ def post_message(body: ChatIn, user: User = Depends(get_current_user),
     db.add(message)
     db.commit()
     data = chat_message(message, name)
-    hub.broadcast_threadsafe(match_id, data)
+    cluster.broadcast_threadsafe(match_id, data)
     return {**data, "moderation": moderated_by}
 
 

@@ -4,10 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import commentary, simulator
+from app.cluster import cluster
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Innings, Match, User
-from app.realtime import hub
 from app.services import match_service
 from app.services.summary_service import latest_summaries
 
@@ -51,7 +51,7 @@ def simulate(body: SimulateIn | None = None, match: Match = Depends(find_match),
     for _ball in range(body.balls if body else 1):
         ball = simulator.step(db, match.id)
         messages.append(match_service.ball_message(ball, db.get(Innings, ball.innings_id)))
-    hub.notify()
+    cluster.wake()
     return {"balls": messages}
 
 

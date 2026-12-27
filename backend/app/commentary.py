@@ -17,6 +17,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.ai import ask_ai
+from app.cluster import cluster
 from app.config import get_settings
 from app.database import get_engine
 from app.models import Ball
@@ -256,12 +257,14 @@ async def run_commentary(stop: asyncio.Event, hub, match_id: str) -> None:
     next_ai = 0.0
     while not stop.is_set():
         try:
-            watched = match_id in hub.rooms or recently_viewed(match_id)
-            use_ai = watched and loop.time() >= next_ai
-            if use_ai:
-                next_ai = loop.time() + interval
-            for event in await asyncio.to_thread(_tick, match_id, use_ai, watched):
-                hub.broadcast(event["matchId"], event)
+            if cluster.is_leader:
+                watched = (match_id in hub.rooms or recently_viewed(match_id)
+                           or cluster.remote_watched)
+                use_ai = watched and loop.time() >= next_ai
+                if use_ai:
+                    next_ai = loop.time() + interval
+                for event in await asyncio.to_thread(_tick, match_id, use_ai, watched):
+                    cluster.broadcast(event["matchId"], event)
         except Exception as exc:  # commentary must never take the server down
             log.error("Commentary failed: %s", type(exc).__name__)
         try:

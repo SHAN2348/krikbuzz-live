@@ -72,3 +72,21 @@ def test_ask_gives_strike_rate_and_economy(client, session, match):
                                  (first["bowler"], "economy", "economy")):
         answer = ask_service.answer_question(session, match, f"What is {name}'s {word}?")
         assert expected in answer["answer"]
+
+
+def test_unwatched_summary_is_upgraded_once_someone_watches(client, session, match, monkeypatch):
+    play_first_innings(client, session, match)
+    summary_service.summarise(session, match.id, [])
+    calls = []
+
+    def reply(system, user, **kwargs):
+        calls.append(1)
+        facts = json.loads(user)
+        return json.dumps({"highlights": [{"fact": i, "text": f} for i, f in enumerate(facts)]})
+
+    monkeypatch.setattr(summary_service, "ask_ai", reply)
+    summary_service.summarise(session, match.id, ["model"])
+    summary_service.summarise(session, match.id, ["model"])
+    [summary] = client.get(f"/api/matches/{match.id}/summaries").json()["summaries"]
+    assert summary["source"] == "ai" and len(summary["highlights"]) == 3 and len(calls) == 1
+    assert "aiTried" not in summary

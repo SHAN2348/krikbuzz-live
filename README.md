@@ -22,9 +22,10 @@ A demo match (`demo`, two fictional teams) then plays in a loop, one ball every 
 ## How it works
 ```
 React (Vercel) --REST--> FastAPI (Render, 1 instance) --> Neon PostgreSQL
-               <--WS---   |- match simulator
+               <--WS---   |- match simulator (leader only)
                           |- WebSocket hub
                           |- commentary task --> Groq (free tier)
+                          |- Redis pub/sub (optional, for 2+ instances)
 ```
 
 ### How does a reconnecting fan get missed balls?
@@ -47,9 +48,22 @@ the queued balls, skipping any already replayed. No gaps, no duplicates.
 The single backend process. It would have to push every ball to 100,000 sockets every
 2.5 s from one event loop, and a small free instance runs out of memory long before that.
 A mass reconnect would also queue up replay queries on a small database connection pool.
-Next steps: several instances behind a load balancer, Redis pub/sub to fan balls out,
-one elected simulator, and a cache of recent balls for replay. **None of this is built,
-and only 50 concurrent fans have been tested.**
+The hub can already run as several instances with Redis (below). Still needed: a load
+balancer, a larger database pool and a cache of recent balls for replay. **Only 50
+concurrent fans have been tested.**
+
+### Running two instances
+Set the same `REDIS_URL` and `DATABASE_URL` on both. Each instance reads balls from the
+database and sends them to its own fans; chat and commentary are relayed by Redis pub/sub;
+a Redis lock elects the one instance that runs the simulator and commentary, and another
+takes over if it stops. The chat rate limit is shared too. If Redis is unreachable, each
+instance carries on alone.
+
+```powershell
+uvicorn app.main:app --port 8000      # terminal 1
+uvicorn app.main:app --port 8001      # terminal 2
+python scripts/two_instances_check.py # terminal 3
+```
 
 ## Measured
 50 WebSocket clients on the deployed backend (26 Dec 2026): 10 of 10 balls reached every
@@ -83,7 +97,7 @@ If your local server shares a database with a deployed one, set `SIMULATOR_ENABL
 replay, AI fallbacks and the API contract. Database changes are rolled back.
 
 ## Limits
-- One instance; no Redis scaling.
+- The live demo runs one instance. The Ask rate limit is per instance.
 - Free AI quota is small: after it runs out, commentary uses the phrase bank and chat
   moderation uses the local word filter.
 - The demo loops; ball history is kept for the last 100 loops.

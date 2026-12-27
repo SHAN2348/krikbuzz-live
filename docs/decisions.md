@@ -24,5 +24,6 @@
 | 16 | Commentary on gpt-oss-120b, batches every 30 s, only while watched; model sees placeholders, lines are fact-checked | one call per ball | free quota about 100 requests/day per model; no invented names or numbers |
 | 17 | Ask the match: AI/rules only classify the question; answers built from stored balls | let the LLM write the answer from the data | a model cannot invent a number it never writes |
 | 18 | AI-written phrase bank behind live commentary; second free model as fallback | templates only | 100 requests/day cannot cover every ball live |
+| 19 | Optional Redis: pub/sub for chat/commentary, lock-elected simulator, shared chat limit; fail open | sticky sessions; Redis required | two instances act as one; a Redis outage never stops the match |
 
 AI provider: Groq free tier, openai/gpt-oss-20b. No paid fallback.

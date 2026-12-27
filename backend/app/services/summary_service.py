@@ -4,6 +4,7 @@ The facts are computed from the stored balls. The AI may choose and reword them;
 a rewording is kept only if every number and name in it is in the original fact.
 """
 import json
+import logging
 import re
 from collections import defaultdict
 
@@ -14,9 +15,11 @@ from app.ai import ask_ai
 from app.models import Ball, Innings, Match
 from app.services.ask_service import batting, bowling, plural
 
+log = logging.getLogger("uvicorn.error")
+
 SYSTEM = (
-    "You are a cricket reporter. You get facts about one innings. Pick the three most "
-    "interesting and reword each as one lively sentence. Return only JSON: "
+    "You are a cricket reporter. You get facts about one innings. Reword every fact, "
+    "most interesting first, as one lively sentence. Return only JSON: "
     '{"highlights": [{"fact": <index>, "text": "..."}]}. Keep every name and number '
     "exactly as written in that fact and add none."
 )
@@ -55,44 +58,59 @@ def is_grounded(text: str, fact: str) -> bool:
 
 
 def ai_highlights(facts: list[str], models: list[str]) -> list[str]:
+    """Up to three checked sentences. The next model is asked if one gives fewer."""
+    best: list[str] = []
     for model in models:
-        reply = ask_ai(SYSTEM, json.dumps(facts), model=model, max_tokens=900, timeout=20)
+        reply = ask_ai(SYSTEM, json.dumps(facts), model=model, max_tokens=1500, timeout=20)
         if reply is None:
             continue
         try:
             data = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
             chosen = {int(h["fact"]): str(h["text"]).strip() for h in data["highlights"]}
         except (ValueError, KeyError, TypeError):
-            return []
-        return [text for index, text in chosen.items()
-                if 0 <= index < len(facts) and is_grounded(text, facts[index])][:3]
-    return []
+            log.warning("AI summary reply was not usable")
+            continue
+        good = [text for index, text in chosen.items()
+                if 0 <= index < len(facts) and is_grounded(text, facts[index])]
+        if len(good) >= 3:
+            return good[:3]
+        log.warning("AI summary: only %s of %s sentences passed the check",
+                    len(good), len(chosen))
+        best = max(best, good, key=len)
+    return best
 
 
 def build_summary(innings: Innings, balls: list[Ball], models: list[str]) -> dict:
     facts = candidate_facts(innings, balls)
     written = ai_highlights(facts, models) if models else []
     if len(written) == 3:
-        return {"highlights": written, "source": "ai"}
-    return {"highlights": facts[:3], "source": "template"}
+        return {"highlights": written, "source": "ai", "aiTried": True}
+    return {"highlights": facts[:3], "source": "template", "aiTried": bool(models)}
 
 
 def summarise(db: Session, match_id: str, models: list[str]) -> None:
-    """Write any missing summary for the current or previous loop. Commits."""
+    """Write missing summaries for the current or previous loop. Commits.
+
+    One written while nobody was watching gets one AI attempt once someone is.
+    """
     match = db.get(Match, match_id)
     if match is None:
         return
-    pending = list(db.scalars(select(Innings).where(
-        Innings.match_id == match_id, Innings.completed.is_(True), Innings.summary.is_(None),
-        Innings.cycle >= match.cycle - 1)))
-    for innings in pending:
+    recent = db.scalars(select(Innings).where(
+        Innings.match_id == match_id, Innings.completed.is_(True),
+        Innings.cycle >= match.cycle - 1)
+        .order_by(Innings.cycle.desc(), Innings.number.desc())
+        .execution_options(populate_existing=True))
+    pending = [i for i in recent if i.summary is None or (
+        models and i.summary.get("source") == "template" and not i.summary.get("aiTried"))]
+    for innings in pending[:1]:  # one per tick, to stay inside the token limit
         balls = list(db.scalars(select(Ball).where(Ball.innings_id == innings.id)
                                 .order_by(Ball.seq)))
         if not balls:
             continue
         db.commit()  # do not hold a transaction open while the AI writes
         summary = build_summary(innings, balls, models)
-        db.execute(update(Innings).where(Innings.id == innings.id, Innings.summary.is_(None))
+        db.execute(update(Innings).where(Innings.id == innings.id)
                    .values(summary=summary).execution_options(synchronize_session=False))
         db.commit()
 
@@ -102,4 +120,5 @@ def latest_summaries(db: Session, match_id: str, limit: int = 4) -> list[dict]:
                       .where(Innings.match_id == match_id, Innings.summary.is_not(None))
                       .order_by(Innings.cycle.desc(), Innings.number.desc()).limit(limit))
     return [{"cycle": i.cycle, "innings": i.number, "battingTeam": i.batting_team,
-             "runs": i.runs, "wickets": i.wickets, **i.summary} for i in rows]
+             "runs": i.runs, "wickets": i.wickets, "highlights": i.summary["highlights"],
+             "source": i.summary["source"]} for i in rows]
