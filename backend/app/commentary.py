@@ -27,7 +27,9 @@ WATCH_SECONDS = 60  # a REST reader counts as watching for this long
 
 SYSTEM = (
     "You are a lively cricket commentator. The input is a JSON list of deliveries. "
-    "Write one short sentence (under 20 words) for each. Return only a JSON object "
+    "Write one excited sentence of 8 to 18 words for each, naming {batter} or {out}, "
+    "and vary the wording (never just the runs, for example "
+    "'{batter} works it away and they hurry through for one.'). Return only a JSON object "
     'that maps each "id" (as a string) to its sentence. Name players only with the '
     "placeholders {batter}, {bowler} and {out}, with no 'the' before them. "
     "The data does not say who fielded: for caught, run out or stumped, mention "
@@ -70,6 +72,9 @@ def facts(ball: Ball) -> dict:
 def is_faithful(line: str, ball: Ball) -> bool:
     """Reject anything the ball data does not support."""
     if not line or len(line) > 200 or "\n" in line:
+        return False
+    # "four runs" alone is not commentary: a line must be a sentence about a player
+    if ("{batter}" not in line and "{out}" not in line) or len(line.split()) < 4:
         return False
     bare = re.sub(r"\{(?:batter|bowler|out)\}", "", line)
     if re.search(r"[\d{}]", bare) or ("{out}" in line and not ball.is_wicket):

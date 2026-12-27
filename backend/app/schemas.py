@@ -45,3 +45,12 @@ class PredictionIn(BaseModel):
     innings: int = Field(ge=1, le=2)
     over: int = Field(ge=1, le=20)
     bucket: Literal["0-5", "6-10", "11+"]
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=300)
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def strip_question(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value

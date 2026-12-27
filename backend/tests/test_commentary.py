@@ -78,14 +78,14 @@ def test_unwatched_match_only_templates_the_backlog(session, match, monkeypatch)
 
 def test_every_ball_gets_a_line_once(session, match, monkeypatch):
     monkeypatch.setattr(commentary, "ask_ai",
-                        lambda *a, **k: json.dumps({"2": "{batter} defends."}))
+                        lambda *a, **k: json.dumps({"2": "{batter} defends that one calmly."}))
     bowl(session, match, 3)
     events = commentary.narrate(session, match.id, use_ai=True)
     assert [(e["ballSeq"], e["source"]) for e in events] == [
         (1, "template"), (2, "ai"), (3, "template")]
     assert commentary.narrate(session, match.id, use_ai=True) == []
     stored = balls_since(session, match.id, 0)
-    assert stored[1]["commentary"] == "A. Rane defends."
+    assert stored[1]["commentary"] == "A. Rane defends that one calmly."
     assert [b["commentarySource"] for b in stored] == ["template", "ai", "template"]
 
 
@@ -106,3 +106,8 @@ def test_bowler_may_be_mentioned_as_off():
 
 def test_no_article_before_a_name():
     assert commentary.fill("The {batter} hits a boundary.", ball()) == "A. Rane hits a boundary."
+
+
+@pytest.mark.parametrize("line", ["four runs", "one run", "{batter} scores."])
+def test_rejects_flat_lines(line):
+    assert not commentary.is_faithful(line, ball(runs_bat=4))

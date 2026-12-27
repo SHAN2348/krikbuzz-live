@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.commentary import run_commentary
 from app.config import get_settings
 from app.realtime import hub
-from app.routes import auth, chat, matches, predictions, ws
+from app.routes import ask, auth, chat, matches, predictions, ws
 from app.services.match_service import DEMO_ID
 from app.simulator import run_simulator
 
@@ -44,6 +44,7 @@ app.include_router(matches.router)
 app.include_router(ws.router)
 app.include_router(predictions.router)
 app.include_router(chat.router)
+app.include_router(ask.router)
 
 
 @app.get("/api/health")

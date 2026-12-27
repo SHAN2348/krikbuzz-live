@@ -46,3 +46,9 @@ Extra: GET /api/matches/:id/predictions/me (current loop).
 POST returns {type,id,matchId,userId,name,text,createdAt,moderation}. 422 blocked, 429 over the limit.
 The same object (without moderation) is sent on /ws with "type":"chat" and no seq.
 Extra: GET /api/matches/:id/chat?limit=50 -> {"messages":[...]}.
+
+## Ask the match
+POST /api/matches/:id/ask {question (1-300 chars)} -> {"answer", "answerable", "understoodBy"}.
+No login needed; 10 questions per 10 s per address (429). Answers cover the current match only.
+The server computes every name and number; the AI only picks which fact a free-form
+question is about. Questions the data cannot answer get a fixed refusal (answerable false).
