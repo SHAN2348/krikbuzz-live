@@ -49,10 +49,32 @@
  ],
  "run6": [
   "With power, the {batter} sends the ball soaring past the marker.",
-  "A thunderous strike by the {batter} results in a huge clearance."
+  "A thunderous strike by the {batter} results in a huge clearance.",
+  "{batter} smashes it high, the ball sails beyond the ropes effortlessly.",
+  "{batter} hits a towering shot, the ball sails beyond the outer line."
  ],
- "wide": [],
- "noball": [],
+ "wide": [
+  "{bowler} delivers a ball too far, the umpire calls a wide.",
+  "{bowler} bowls a delivery beyond reach, granting the batting side an extra run.",
+  "{bowler} sends a ball wide of the marks, the umpire signals a wide.",
+  "{bowler} releases a ball outside the line, awarding an extra to the batting side.",
+  "{bowler} bowls a delivery too wide, the fielding side concedes an extra run.",
+  "{bowler} throws a ball too far from the batsman, a wide is called.",
+  "{bowler} sends a delivery outside the acceptable area, granting a wide.",
+  "{bowler} bowls a ball beyond the batsman's reach, resulting in a wide.",
+  "{bowler} releases a wide delivery, the umpire awards an extra run."
+ ],
+ "noball": [
+  "{bowler} oversteps the line, the umpire calls a no-ball immediately.",
+  "{bowler} delivers an illegal ball, granting the batting side an extra run.",
+  "{bowler} bowls a delivery breaching the rule, a no-ball is signaled.",
+  "{bowler} releases a ball illegally, the umpire awards a no-ball instantly.",
+  "{bowler} commits an overstep, the umpire declares a no-ball without hesitation.",
+  "{bowler} bowls a prohibited delivery, the batting side receives a no-ball.",
+  "{bowler} sends an illegal ball, the umpire promptly calls a no-ball.",
+  "{bowler} delivers a ball beyond the allowed limit, a no-ball is given.",
+  "{bowler} bowls an illegal delivery, the batting side gains a no-ball."
+ ],
  "legbye": [
   "The ball brushes the pad, the {batter} runs a leg bye.",
   "A deflection off the pad allows the {batter} to scamper leg bye.",
@@ -65,57 +87,9 @@
   "The {batter} pads the ball, they dash for a leg bye.",
   "A slight pad touch gives the {batter} a quick leg bye."
  ],
- "wicket-bowled": [
-  "The {batter} swings, misses, and {out} to a perfect {bowler} delivery.",
-  "A crisp line from {bowler} sees the {batter} {out} cleanly.",
-  "The {batter} misjudges, and {out} comes from {bowler}'s accurate ball.",
-  "With no hesitation, {bowler} sends the {batter} straight {out}.",
-  "The {batter} fails to connect, and {out} follows from {bowler}'s spell.",
-  "A swift motion from {bowler} leaves the {batter} {out} instantly.",
-  "Precision from {bowler} results in the {batter} being {out} immediately.",
-  "The {batter} meets nothing but a clean {out} from {bowler}.",
-  "A flawless ball from {bowler} sends the {batter} straight {out}."
- ],
- "wicket-caught": [
-  "A mistimed shot leads to {out} off {bowler} in the air.",
-  "The {batter} misfires, resulting in {out} off {bowler}'s delivery.",
-  "A fleeting glance from the {batter} ends with {out} off {bowler}.",
-  "The {batter} offers a chance, and {out} off {bowler} follows.",
-  "A soft touch from the {batter} results in {out} off {bowler}.",
-  "The {batter} fails to control, leading to {out} off {bowler}.",
-  "A brief contact sees the {batter} {out} off {bowler}.",
-  "The {batter} sends a whisper, and {out} off {bowler} ensues."
- ],
- "wicket-lbw": [
-  "The {batter} misjudges, and {out} comes from {bowler}'s straight delivery.",
-  "A solid line from {bowler} results in {out} for the {batter}.",
-  "The {batter} blocks, but {out} is given by {bowler}'s accurate ball.",
-  "A missed connection sees the {batter} {out} via {bowler}'s delivery.",
-  "The {batter} fails to evade, leading to {out} from {bowler}.",
-  "A direct hit from {bowler} leaves the {batter} {out} instantly.",
-  "The {batter} cannot avoid, and {out} follows from {bowler}.",
-  "A perfect line from {bowler} results in {out} for the {batter}.",
-  "The {batter} is trapped, and {out} comes from {bowler}'s spell.",
-  "A clean strike from {bowler} sees the {batter} {out} immediately."
- ],
- "wicket-run out": [
-  "The {batter} hesitates, and {out} off {bowler} as they scramble.",
-  "A slow decision leads to {out} off {bowler} during the run.",
-  "The {batter} miscalculates, resulting in {out} off {bowler}'s quick finish.",
-  "A rushed attempt sees the {batter} {out} off {bowler} promptly.",
-  "The {batter} stumbles, and {out} off {bowler} follows swiftly.",
-  "A delayed sprint causes {out} off {bowler} for the {batter}.",
-  "The {batter} falters, leading to {out} off {bowler} in the dash.",
-  "A nervous dash ends with {out} off {bowler} for the {batter}.",
-  "The {batter} missteps, and {out} off {bowler} is inevitable.",
-  "A frantic run results in {out} off {bowler} for the {batter}."
- ],
- "wicket-stumped": [
-  "The {batter} overreaches, resulting in {out} off {bowler} instantly.",
-  "The {batter} misjudges, and {out} off {bowler} follows quickly.",
-  "A daring step results in {out} off {bowler} at the wickets.",
-  "The {batter} pushes forward, leading to {out} off {bowler} promptly.",
-  "A reckless advance sees the {batter} {out} off {bowler} immediately.",
-  "The {batter} lunges, and {out} off {bowler} comes without hesitation."
- ]
+ "wicket-bowled": [],
+ "wicket-caught": [],
+ "wicket-lbw": [],
+ "wicket-run out": [],
+ "wicket-stumped": []
 }

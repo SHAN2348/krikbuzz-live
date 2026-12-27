@@ -8,7 +8,9 @@ from app.main import app
 
 
 @pytest.fixture(autouse=True)
-def no_real_ai(monkeypatch):
+def no_real_ai(monkeypatch, tmp_path):
+    # tests must not depend on the phrase bank committed to the repo
+    monkeypatch.setattr("app.commentary.PHRASES_FILE", tmp_path / "phrases.json")
     """Tests never call the AI provider or spend quota."""
     monkeypatch.setenv("GROQ_API_KEY", "")
     get_settings.cache_clear()

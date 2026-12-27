@@ -30,11 +30,11 @@ WATCH_SECONDS = 60  # a REST reader counts as watching for this long
 
 SYSTEM = (
     "You are a lively cricket commentator. The input is a JSON list of deliveries. "
-    "Write one excited sentence of 8 to 18 words for each, naming {batter} or {out}, "
+    "Write one excited sentence of 8 to 18 words for each, naming {batter} or {dismissed}, "
     "and vary the wording (never just the runs, for example "
     "'{batter} works it away and they hurry through for one.'). Return only a JSON object "
     'that maps each "id" (as a string) to its sentence. Name players only with the '
-    "placeholders {batter}, {bowler} and {out}, with no 'the' before them. "
+    "placeholders {batter}, {bowler} and {dismissed}, with no 'the' before them. "
     "The data does not say who fielded: for caught, run out or stumped, mention "
     "the bowler only as 'off {bowler}'. Write no digits, names, scores, "
     "totals or milestones. State only what the delivery data says: never mention "
@@ -80,10 +80,18 @@ def is_faithful(line: str, ball: Ball) -> bool:
     if not line or len(line) > 200 or "\n" in line:
         return False
     # "four runs" alone is not commentary: a line must be a sentence about a player
-    if ("{batter}" not in line and "{out}" not in line) or len(line.split()) < 4:
+    players = ["{batter}", "{dismissed}"]
+    if ball.extra_type in ("wide", "noball"):
+        players.append("{bowler}")  # these are the bowler's doing
+    if not any(p in line for p in players) or len(line.split()) < 4:
         return False
-    bare = re.sub(r"\{(?:batter|bowler|out)\}", "", line)
-    if re.search(r"[\d{}]", bare) or ("{out}" in line and not ball.is_wicket):
+    # on a wicket {dismissed} must read as a person: "{dismissed} is caught", once
+    if ball.is_wicket and ("{batter}" in line and "{dismissed}" in line or "{dismissed}" in line
+                           and not re.search(r"\{dismissed\}(?:'s| is| has| was| must| departs|"
+                                             r" goes| walks| falls)", line)):
+        return False
+    bare = re.sub(r"\{(?:batter|bowler|dismissed)\}", "", line)
+    if re.search(r"[\d{}]", bare) or ("{dismissed}" in line and not ball.is_wicket):
         return False
     # a capital letter in the middle of a sentence is almost always an invented name
     if re.search(r"[a-z,;:] +[A-Z]", bare):
@@ -119,9 +127,9 @@ def is_faithful(line: str, ball: Ball) -> bool:
 
 
 def fill(line: str, ball: Ball) -> str:
-    line = re.sub(r"\b[Tt]he (?=\{(?:batter|bowler|out)\})", "", line)  # not "The A. Rane"
+    line = re.sub(r"\b[Tt]he (?=\{(?:batter|bowler|dismissed)\})", "", line)  # not "The A. Rane"
     return (line.replace("{batter}", ball.batter).replace("{bowler}", ball.bowler)
-            .replace("{out}", ball.player_out or ball.batter))[:300]
+            .replace("{dismissed}", ball.player_out or ball.batter))[:300]
 
 
 def template_line(ball: Ball) -> str:

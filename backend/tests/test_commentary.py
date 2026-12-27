@@ -39,8 +39,8 @@ def test_rejects_invented_facts(line):
 
 def test_wicket_line_must_use_the_right_dismissal():
     out = ball(is_wicket=True, dismissal="caught", player_out="A. Rane")
-    assert commentary.is_faithful("Caught! {out} has to go.", out)
-    assert not commentary.is_faithful("{out} is stumped!", out)
+    assert commentary.is_faithful("Caught! {dismissed} has to go.", out)
+    assert not commentary.is_faithful("{dismissed} is stumped!", out)
 
 
 def test_template_uses_only_ball_data():
@@ -90,9 +90,9 @@ def test_every_ball_gets_a_line_once(session, match, monkeypatch):
 
 
 @pytest.mark.parametrize("line", [
-    "{out} is caught by the {bowler}.",
-    "{bowler} takes a sharp catch to remove {out}.",
-    "{out} is caught by the keeper.",
+    "{dismissed} is caught by the {bowler}.",
+    "{bowler} takes a sharp catch to remove {dismissed}.",
+    "{dismissed} is caught by the keeper.",
 ])
 def test_never_names_a_fielder(line):
     out = ball(is_wicket=True, dismissal="caught", player_out="A. Rane")
@@ -101,7 +101,7 @@ def test_never_names_a_fielder(line):
 
 def test_bowler_may_be_mentioned_as_off():
     out = ball(is_wicket=True, dismissal="caught", player_out="A. Rane")
-    assert commentary.is_faithful("{out} is caught off {bowler}.", out)
+    assert commentary.is_faithful("{dismissed} is caught off {bowler}.", out)
 
 
 def test_no_article_before_a_name():
@@ -121,3 +121,16 @@ def test_rejects_flat_lines(line):
 ])
 def test_rejects_details_the_data_does_not_have(line):
     assert not commentary.is_faithful(line, ball(runs_bat=4))
+
+
+def test_placeholder_is_not_read_as_the_word_out():
+    out = ball(is_wicket=True, dismissal="bowled", player_out="A. Rane")
+    assert commentary.is_faithful("{dismissed} is bowled by {bowler}, what a moment.", out)
+    for broken in ("{batter} swings and misses, {dismissed} to {bowler}.",
+                   "A lovely ball from {bowler} leads to {dismissed} today."):
+        assert not commentary.is_faithful(broken, out)
+
+
+def test_a_wide_may_name_only_the_bowler():
+    wide = ball(extra_type="wide", extra_runs=1)
+    assert commentary.is_faithful("{bowler} sends down a wide, one extra added.", wide)

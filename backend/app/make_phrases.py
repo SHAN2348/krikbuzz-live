@@ -8,6 +8,8 @@ import time
 
 from app.ai import ask_ai
 from app.commentary import PHRASES_FILE, is_faithful, load_phrases, models, outcome_key
+
+ENOUGH = 5  # a key with this many good lines is not asked for again
 from app.config import get_settings
 from app.models import Ball
 
@@ -31,10 +33,12 @@ GROUPS = [
 
 SYSTEM = (
     "You are a lively cricket commentator. For each key write 10 different sentences of "
-    "8 to 16 words describing that outcome. Every sentence must contain {batter} (for "
-    "wickets use {out}); you may use {bowler}. For caught, run out and stumped mention "
-    "the bowler only as 'off {bowler}'. Never write digits, other names, shot types, "
-    "field positions, fielders, leg or off side, pitch, pace, crowd or weather. "
+    "8 to 16 words describing that outcome. {batter}, {bowler} and {dismissed} stand for "
+    "people's names, never for words. For runs and leg byes name {batter}. For a wide or "
+    "no-ball name {bowler}. For a wicket, start every sentence with '{dismissed} is' and "
+    "do not use {batter}. For caught, run out and stumped mention the bowler only as "
+    "'off {bowler}'. Never write digits, other names, shot types, field positions, "
+    "fielders, leg or off side, pitch, pace, stumps, crowd or weather. "
     'Return only JSON: {"<key>": ["...", ...]}.'
 )
 
@@ -42,11 +46,20 @@ SYSTEM = (
 def main() -> None:
     if not get_settings().groq_api_key:
         sys.exit("GROQ_API_KEY is empty in .env")
-    bank = load_phrases()  # running again adds to what is already there
-    for number, group in enumerate(GROUPS):
-        if number:
+    balls = {key: ball for group in GROUPS for key, (_, ball) in group.items()}
+    old = load_phrases()
+    # drop any saved line that no longer passes the check
+    bank = {key: [x for x in old.get(key, []) if is_faithful(x, ball)]
+            for key, ball in balls.items()}
+    calls = 0
+    for group in GROUPS:
+        needed = {key: item for key, item in group.items() if len(bank[key]) < ENOUGH}
+        if not needed:
+            continue
+        if calls:
             time.sleep(40)  # stay inside the tokens-per-minute limit
-        wanted = json.dumps({key: meaning for key, (meaning, _) in group.items()})
+        calls += 1
+        wanted = json.dumps({key: meaning for key, (meaning, _) in needed.items()})
         data = None
         for model in models():
             reply = ask_ai(SYSTEM, wanted, model=model, max_tokens=4000, timeout=60)
@@ -56,14 +69,17 @@ def main() -> None:
             except (ValueError, AttributeError):
                 continue
         if not data:
-            print("No usable reply for:", ", ".join(group))
+            print("No usable reply for:", ", ".join(needed))
             continue
-        for key, (_, ball) in group.items():
+        for key, (_, ball) in needed.items():
             assert outcome_key(ball) == key
-            good = [line.strip() for line in data.get(key, [])
-                    if isinstance(line, str) and is_faithful(line.strip(), ball)]
-            bank[key] = list(dict.fromkeys(bank.get(key, []) + good))
-            print(f"{key:18} {len(bank[key])} lines")
+            written = [x.strip() for x in data.get(key, []) if isinstance(x, str)]
+            bank[key] = list(dict.fromkeys(
+                bank[key] + [x for x in written if is_faithful(x, ball)]))
+            if not bank[key] and written:
+                print(f"  rejected example for {key}: {written[0]}")
+    for key, lines in bank.items():
+        print(f"{key:18} {len(lines)} lines")
     PHRASES_FILE.write_text(json.dumps(bank, indent=1), encoding="utf-8")
     print(f"Saved {sum(map(len, bank.values()))} lines to {PHRASES_FILE.name}")
 
