@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: Fix round A - AI gaps and innings summary G2 (awaiting verification)
+Current phase: complete (27 Dec 2026)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
@@ -8,32 +8,21 @@ Branch: main | Last commit: see `git log --oneline`
 - [x] 03 Auth            - [x] 04 Scoring        - [x] 05 Simulator
 - [x] 06 WebSocket       - [x] 07 Predictions    - [x] 08 Chat
 - [x] 09 AI commentary   - [x] 10 Ask AI         - [x] 11 Frontend
-- [x] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
-- [ ] 15 Deployment      - [ ] 16 Bonus
+- [x] 12 Integration     - [x] 13 Contract tests - [x] 14 Performance
+- [x] 15 Deployment      - [x] 16 Bonus (voice "Ask the match")
+- [x] Innings summary    - [x] Two instances with Redis (checked locally)
 
-## Revised schedule (IST) - behind the original plan
-- [ ] 26 Dec night: 02, 03
-- [ ] 27 Dec 07:00-12:00: 04, 05, 06 + backend deployed
-- [ ] 27 Dec 12:00-16:00: 07, 08, 09, 10
-- [ ] 27 Dec 16:00-19:30: 11, 12
-- [ ] 27 Dec 19:30-22:00: 13, 14, 15, submit (buffer until 23:59)
-Deferred: bonus (only if time remains), Redis scaling, innings summary.
+Not built: push notifications for wickets, offline scorecard (PWA).
 
-## Tests executed
-| Date | Card | Test | Result |
-|---|---|---|---|
-| 26 Dec | 01 | pytest (3), Neon check, health on Windows | pass |
-| 26 Dec | 03 | auth and role tests (11 total) | pass |
-| 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
-| 27 Dec | 14 | ws_check on live: 50 fans, 10/10 balls, 25 ms spread, clean replay | pass |
-| 27 Dec | 10 | pytest (98) on Neon; ask verified on the live link | pass |
-| 27 Dec | 09 | pytest (78) on Neon; AI commentary seen on the live link | pass |
-| 27 Dec | 08 | pytest (58) on Neon, real Groq ALLOW/BLOCK | pass |
+## Tests executed (27 Dec unless noted)
+| Test | Result |
+|---|---|
+| pytest, local | 123 passed |
+| ws_check on live, 50 fans | 10/10 balls to every fan, 2.50 s per ball, 117 ms spread, replay in order |
+| two_instances_check, two local servers with shared Redis | PASS, 162 ms furthest apart, chat relayed once |
+| Live innings summaries | source `ai` |
+| Manual live checks: abusive chat blocked, unanswerable question refused, prediction scored, voice question | pass |
 
 ## Live deployment
-https://krikbuzz-live-global.onrender.com
+Backend: https://krikbuzz-live-global.onrender.com
 Frontend: https://krikbuzz-live-global.vercel.app
-26 Dec: ws_check with 50 fans passed (2.50 s per ball, 54 ms spread, clean replay).
-
-## Exact next task
-Migrate (0003), make phrases, push. Then G1 Redis, then PWA and wicket notifications, then submit.

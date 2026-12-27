@@ -66,8 +66,9 @@ python scripts/two_instances_check.py # terminal 3
 ```
 
 ## Measured
-50 WebSocket clients on the deployed backend (26 Dec 2026): 10 of 10 balls reached every
-client, no gaps or duplicates, 54 ms between fastest and slowest, replay in order.
+50 WebSocket clients on the deployed backend (27 Dec 2026): 10 of 10 balls reached every
+client, no gaps or duplicates, 117 ms between fastest and slowest, replay in order.
+This is the spread between fans, not the delay from server to screen.
 Reproduce from `backend`: `python scripts/ws_check.py https://krikbuzz-live-global.onrender.com`
 
 ## Run locally
