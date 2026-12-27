@@ -18,3 +18,8 @@ Optional variables: GROQ_COMMENTARY_MODEL (default openai/gpt-oss-120b),
 COMMENTARY_INTERVAL_SECONDS (default 30). At 100 requests/day, 30 s batches give
 about 50 minutes of AI commentary a day; after that lines are labelled templates.
 Raise the interval to stretch it.
+
+## Frontend on Vercel (CARD 11)
+1. Import the GitHub repo, set Root Directory to `frontend` (preset: Vite). No env variables needed.
+2. On Render set `CORS_ORIGINS=http://localhost:5173,https://<your-app>.vercel.app` (no trailing slash).
+3. `VITE_API_URL` overrides the backend address (default: the Render URL).

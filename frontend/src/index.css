@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* A floodlit night match: indigo sky, red ball, gold for boundaries. */
+@theme {
+  --color-night: #0f1830;
+  --color-stand: #18254a;
+  --color-rail: #31427a;
+  --color-chalk: #eef2ff;
+  --color-haze: #a3b3dc;
+  --color-ball: #e5484d;
+  --color-gold: #f5b942;
+  --color-turf: #49d49d;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-score: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+body { @apply bg-night text-chalk font-sans antialiased; color-scheme: dark; }
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-md bg-gold px-4 font-semibold text-night disabled:opacity-50; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center justify-center rounded-md border border-rail px-4 font-medium text-chalk hover:bg-stand disabled:opacity-50; }
+  .field { @apply min-h-11 w-full rounded-md border border-rail bg-night px-3 text-chalk placeholder:text-haze; }
+  .panel { @apply rounded-lg bg-stand p-4; }
+}
+
+@keyframes drop-in { from { transform: translateY(-6px); opacity: 0; } }
+.drop-in { animation: drop-in 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .drop-in { animation: none; } }
