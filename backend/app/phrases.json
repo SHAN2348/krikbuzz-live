@@ -87,9 +87,43 @@
   "The {batter} pads the ball, they dash for a leg bye.",
   "A slight pad touch gives the {batter} a quick leg bye."
  ],
- "wicket-bowled": [],
- "wicket-caught": [],
- "wicket-lbw": [],
- "wicket-run out": [],
- "wicket-stumped": []
+ "wicket-bowled": [
+  "{dismissed} is bowled, and {bowler} can barely contain the joy!",
+  "{dismissed} is bowled, a superb moment for {bowler} right there!",
+  "{dismissed} is bowled! That is exactly what {bowler} wanted.",
+  "{dismissed} is bowled, beaten all ends up by {bowler}!",
+  "{dismissed} is bowled, and the long walk back begins now.",
+  "{dismissed} is bowled! A huge breakthrough delivered by {bowler}."
+ ],
+ "wicket-caught": [
+  "{dismissed} is caught off {bowler}, and that is a huge breakthrough!",
+  "{dismissed} is caught! A wicket to celebrate, off {bowler}.",
+  "{dismissed} is caught off {bowler}, and the long walk back begins.",
+  "{dismissed} is caught, and what a moment this is off {bowler}!",
+  "{dismissed} is caught off {bowler}! The innings takes a big blow.",
+  "{dismissed} is caught, a costly moment for the batting side."
+ ],
+ "wicket-lbw": [
+  "{dismissed} is lbw, and {bowler} wins that battle handsomely!",
+  "{dismissed} is trapped lbw, a superb moment for {bowler}!",
+  "{dismissed} is lbw! That is a huge breakthrough from {bowler}.",
+  "{dismissed} is given lbw, and {bowler} is absolutely delighted!",
+  "{dismissed} is lbw, and the long walk back begins now.",
+  "{dismissed} is pinned lbw by {bowler}, what a big moment!"
+ ],
+ "wicket-run out": [
+  "{dismissed} is run out, and that is a costly mix-up!",
+  "{dismissed} is run out! A painful way to end an innings.",
+  "{dismissed} is run out off {bowler}, what a dramatic moment!",
+  "{dismissed} is run out, and the batting side will regret that.",
+  "{dismissed} is run out! The long walk back begins now.",
+  "{dismissed} is run out, a huge breakthrough out of nowhere!"
+ ],
+ "wicket-stumped": [
+  "{dismissed} is stumped off {bowler}, what a clever piece of work!",
+  "{dismissed} is stumped! A wicket to savour, off {bowler}.",
+  "{dismissed} is stumped off {bowler}, and the long walk back begins.",
+  "{dismissed} is stumped off {bowler}! A huge breakthrough right there.",
+  "{dismissed} is stumped, and what a costly moment that is!"
+ ]
 }
