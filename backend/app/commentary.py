@@ -35,7 +35,8 @@ SYSTEM = (
     "The data does not say who fielded: for caught, run out or stumped, mention "
     "the bowler only as 'off {bowler}'. Write no digits, names, scores, "
     "totals or milestones. State only what the delivery data says: never mention "
-    "shot type, field position, pace, spin, length, crowd or weather."
+    "shot type, leg or off side, field position, fielders, the pitch, pace, spin, "
+    "length, crowd or weather."
 )
 
 _viewed: dict[str, float] = {}  # match id -> last time its balls were requested
@@ -45,7 +46,9 @@ _ALWAYS_BANNED = (
     r"cover|covers|mid-?wicket|mid-?off|mid-?on|square|point|long-?on|long-?off|fine leg|"
     r"third man|slips?|gully|yorker|bouncer|full toss|spin|seam|swing|googly|drive[sn]?|"
     r"pull(?:s|ed)?|sweep(?:s)?|hook(?:s)?|crowd|weather|fifty|century|hundred|hat-?trick|"
-    r"field(?:s|er|ed)?|wicket-?keeper|keeper|total|chase|target|score(?:card|board)?|partnership|maiden|milestone|boundaries"
+    r"field(?:s|er|ers|ed)?|wicket-?keeper|keeper|(?:leg|off|on)[- ]side|flick\w*|fine|"
+    r"edge[ds]?|pitch|crease|fence|rope|stands|deep|infield|outfield|midfield|"
+    r"down the ground|total|chase|target|score(?:card|board)?|partnership|maiden|milestone|boundaries"
 )
 _DISMISSAL_WORDS = {
     "bowled": r"bowled|stumps?", "caught": r"caught|catch", "lbw": r"lbw|leg before",
@@ -99,6 +102,8 @@ def is_faithful(line: str, ball: Ball) -> bool:
     if ball.runs_bat != 3:
         banned.append(r"three|triple")
     banned.append(r"five|seven|eight|nine|ten")
+    if ball.runs_bat or ball.extra_runs:
+        banned.append(r"dot|no runs?|scoreless")
     if not ball.is_wicket:
         banned.append(r"wicket|dismiss\w*|departs?|gone|appeal\w*|" + "|".join(
             words for kind, words in _DISMISSAL_WORDS.items() if kind != "bowled"))

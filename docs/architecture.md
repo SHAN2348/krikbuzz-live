@@ -19,10 +19,10 @@ Reading from the database means two writers (simulator, admin) cannot publish ou
 No `since` means live only. A fan whose queue fills is closed (1013) and recovers by replay.
 
 ## AI
-- Numbers come from SQL/Python. The LLM only words verified facts.
-- Commentary is batched and prioritised (wickets, fours, sixes first).
+- Ask: rules or the model only classify the question; answers are computed from stored balls.
+- Commentary: batched every 30 s while someone watches; placeholders for names; fact check.
 - Quota or provider failure: template commentary built from ball data, marked source=template.
-- Moderation failure: strict local filter, documented and logged.
+- Moderation failure: strict local filter, links refused.
 
 ## Scaling (later, not built)
 Redis/Postgres pub-sub between instances, a single leader for the simulator,

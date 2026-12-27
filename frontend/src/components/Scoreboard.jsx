@@ -5,7 +5,7 @@ export function ballMark(ball) {
   if (ball.extraType) return { text: `${ball.extraRuns}lb`, style: 'border border-haze', label: `${ball.extraRuns} leg bye` }
   if (ball.runsBat === 4 || ball.runsBat === 6)
     return { text: String(ball.runsBat), style: 'bg-gold text-night', label: ball.runsBat === 4 ? 'four' : 'six' }
-  return { text: String(ball.runs), style: 'bg-rail', label: `${ball.runs} runs` }
+  return { text: String(ball.runs), style: 'bg-rail', label: `${ball.runs} ${ball.runs === 1 ? 'run' : 'runs'}` }
 }
 
 export function BallChip({ ball }) {

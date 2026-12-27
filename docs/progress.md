@@ -1,14 +1,14 @@
 # Progress
 
-Current phase: CARD 11/12 - Frontend and integration (awaiting deployment)
+Current phase: CARD 13 - Contract tests and README (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
 - [x] 00 Foundation      - [x] 01 Backend        - [x] 02 Database
 - [x] 03 Auth            - [x] 04 Scoring        - [x] 05 Simulator
 - [x] 06 WebSocket       - [x] 07 Predictions    - [x] 08 Chat
-- [x] 09 AI commentary   - [x] 10 Ask AI         - [ ] 11 Frontend
-- [ ] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
+- [x] 09 AI commentary   - [x] 10 Ask AI         - [x] 11 Frontend
+- [x] 12 Integration     - [ ] 13 Contract tests - [ ] 14 Performance
 - [ ] 15 Deployment      - [ ] 16 Bonus
 
 ## Revised schedule (IST) - behind the original plan
@@ -31,7 +31,8 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 
 ## Live deployment
 https://krikbuzz-live-global.onrender.com
+Frontend: https://krikbuzz-live-global.vercel.app
 26 Dec: ws_check with 50 fans passed (2.50 s per ball, 54 ms spread, clean replay).
 
 ## Exact next task
-Push frontend, deploy on Vercel, set CORS_ORIGINS on Render, test on a phone. Then CARD 13.
+Run tests, commit and push CARD 13. Then CARD 14 (live 50-fan re-check) and 15 (submission).

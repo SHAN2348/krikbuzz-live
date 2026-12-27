@@ -1,7 +1,90 @@
 # Krikbuzz Live
-Real-time cricket match centre with AI. Built for AccioJob India AI Open Round 2.
+A real-time cricket match centre with AI, built for AccioJob India AI Open Round 2.
 
-Status: foundation only (CARD 00). Nothing runnable yet. See docs/progress.md.
+- **App:** https://krikbuzz-live-global.vercel.app
+- **API:** https://krikbuzz-live-global.onrender.com/api/health
 
-Stack: React + Vite + Tailwind, FastAPI, Neon PostgreSQL, WebSockets, free-tier AI API.
-Setup instructions are added as each module is verified.
+The free backend sleeps when idle, so the first visit can take about a minute.
+A demo match (`demo`, two fictional teams) then plays in a loop, one ball every 2.5 s.
+
+![Live match on desktop](docs/screenshots/desktop.png)
+![Commentary, predictions, ask and leaderboard on a phone](docs/screenshots/mobile.png)
+
+## Features
+- Accounts with fan and admin roles, checked on the server
+- Live scoreboard and ball-by-ball feed over WebSockets, with replay after a disconnect
+- Over predictions (10 points exact, 3 adjacent) and a leaderboard
+- Fan chat with a 5-per-10-seconds limit and AI moderation
+- AI commentary with a fact check and a labelled template fallback
+- "Ask the match", including voice input in supporting browsers
+
+## How it works
+```
+React (Vercel) --REST--> FastAPI (Render, 1 instance) --> Neon PostgreSQL
+               <--WS---   |- match simulator
+                          |- WebSocket hub
+                          |- commentary task --> Groq (free tier)
+```
+
+### How does a reconnecting fan get missed balls?
+Every ball is saved with an increasing `seq` (assigned under a row lock) before it is sent.
+The client reconnects with `/ws?matchId=demo&since=<last seq>`. The server adds the fan to
+the room first (so new balls queue up), replays `seq > since` from the database, then sends
+the queued balls, skipping any already replayed. No gaps, no duplicates.
+
+### How is the AI stopped from inventing stats?
+- **Ask:** the AI never writes an answer. Rules, or else the AI, only choose which fact is
+  being asked; the server computes it from stored balls. Anything else is refused.
+- **Commentary:** the model sees no player names or scores, only placeholders. Lines with
+  digits, invented names, wrong outcomes or unrecorded details are replaced by a template.
+  The word filter is a safety net, not a proof: unusual wording could still slip through.
+
+### What breaks first at 100,000 fans?
+The single backend process. It would have to push every ball to 100,000 sockets every
+2.5 s from one event loop, and a small free instance runs out of memory long before that.
+A mass reconnect would also queue up replay queries on a small database connection pool.
+Next steps: several instances behind a load balancer, Redis pub/sub to fan balls out,
+one elected simulator, and a cache of recent balls for replay. **None of this is built,
+and only 50 concurrent fans have been tested.**
+
+## Measured
+50 WebSocket clients on the deployed backend (26 Dec 2026): 10 of 10 balls reached every
+client, no gaps or duplicates, 54 ms between fastest and slowest, replay in order.
+Reproduce from `backend`: `python scripts/ws_check.py https://krikbuzz-live-global.onrender.com`
+
+## Run locally
+Needs Python 3.14, Node 24 and a Neon (or any PostgreSQL) database.
+Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `JWT_SECRET` (32+ characters),
+`ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+) and `GROQ_API_KEY` (optional).
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+alembic upgrade head
+python -m app.create_admin
+uvicorn app.main:app
+```
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+The frontend uses the deployed API unless `VITE_API_URL` is set in `frontend/.env`.
+If your local server shares a database with a deployed one, set `SIMULATOR_ENABLED=false`.
+
+## Tests
+`cd backend` then `pytest`: scoring rules, auth and roles, predictions, chat, WebSocket
+replay, AI fallbacks and the API contract. Database changes are rolled back.
+
+## Limits
+- One instance; no Redis scaling.
+- Free AI quota is small: after it runs out, commentary uses templates and chat moderation
+  uses the local word filter.
+- The demo loops; ball history is kept for the last 2 loops.
+
+## Docs
+[API contract](docs/api-contract.md), [architecture](docs/architecture.md),
+[database](docs/database-schema.md), [decisions](docs/decisions.md),
+[testing](docs/testing.md), [deployment](docs/deployment.md)

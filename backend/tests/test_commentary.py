@@ -111,3 +111,13 @@ def test_no_article_before_a_name():
 @pytest.mark.parametrize("line", ["four runs", "one run", "{batter} scores."])
 def test_rejects_flat_lines(line):
     assert not commentary.is_faithful(line, ball(runs_bat=4))
+
+
+@pytest.mark.parametrize("line", [
+    "Wide sails down the leg side past {batter}.",
+    "{batter} flicks it fine for a good result.",
+    "{batter} pushes it past the fielders there.",
+    "{batter} plays out another dot ball here.",
+])
+def test_rejects_details_the_data_does_not_have(line):
+    assert not commentary.is_faithful(line, ball(runs_bat=4))
