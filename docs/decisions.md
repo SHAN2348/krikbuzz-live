@@ -14,7 +14,7 @@
 | 10 | Constraints enforce no duplicate seq, prediction or score | application checks only | safe under concurrent requests |
 
 | 11 | Simulator state derived from the last stored ball | in-memory state | survives restarts |
-| 12 | Keep balls for 2 loops; keep innings, predictions, points | keep everything | 1 GB free storage, small replay from seq 0 |
+| 12 | Keep balls for 100 loops; keep innings, predictions, points | keep everything | 1 GB free storage, small replay from seq 0 |
 
 | 13 | Hub publishes by reading the DB after its cursor | pass saved objects to the hub | strict order with several writers |
 

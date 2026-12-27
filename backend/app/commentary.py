@@ -68,6 +68,14 @@ def recently_viewed(match_id: str) -> bool:
     return time.monotonic() - _viewed.get(match_id, -WATCH_SECONDS) < WATCH_SECONDS
 
 
+def has_audience(match_id: str, rooms) -> bool:
+    """Is anyone using the match? When nobody is, the demo pauses so the database can sleep."""
+    idle = get_settings().sim_idle_seconds
+    if not idle or match_id in rooms or cluster.remote_watched:
+        return True
+    return time.monotonic() - _viewed.get(match_id, -idle) < idle
+
+
 def facts(ball: Ball) -> dict:
     data = {"id": str(ball.seq), "runsOffBat": ball.runs_bat, "extra": ball.extra_type,
             "extraRuns": ball.extra_runs, "wicket": ball.is_wicket}
@@ -257,7 +265,7 @@ async def run_commentary(stop: asyncio.Event, hub, match_id: str) -> None:
     next_ai = 0.0
     while not stop.is_set():
         try:
-            if cluster.is_leader:
+            if cluster.is_leader and has_audience(match_id, hub.rooms):
                 watched = (match_id in hub.rooms or recently_viewed(match_id)
                            or cluster.remote_watched)
                 use_ai = watched and loop.time() >= next_ai

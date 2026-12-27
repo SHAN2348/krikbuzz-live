@@ -27,7 +27,7 @@ ALONE_SECONDS = 30  # nobody else listening: stop sending wake-ups for this long
 
 
 class Cluster:
-    def __init__(self, hub, tick: float = 10.0, ttl: int = 30) -> None:
+    def __init__(self, hub, tick: float = 20.0, ttl: int = 60) -> None:
         self.hub, self.tick, self.ttl = hub, tick, ttl
         self.id = uuid.uuid4().hex
         self.redis = None
@@ -44,7 +44,7 @@ class Cluster:
                 return
             from redis.asyncio import from_url
             client = from_url(url, decode_responses=True, socket_connect_timeout=5,
-                              health_check_interval=30)
+                              health_check_interval=120)
         self.redis, self._watched = client, watched
         self._loop = asyncio.get_running_loop()
         self.is_leader = False

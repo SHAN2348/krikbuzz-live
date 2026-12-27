@@ -4,8 +4,36 @@ A real-time cricket match centre with AI, built for AccioJob India AI Open Round
 - **App:** https://krikbuzz-live-global.vercel.app
 - **API:** https://krikbuzz-live-global.onrender.com/api/health
 
-The free backend sleeps when idle, so the first visit can take about a minute.
-A demo match (`demo`, two fictional teams) then plays in a loop, one ball every 2.5 s.
+A demo match (`demo`, two fictional teams) plays in a loop, one ball every 2.5 s, while anyone
+is using it. After 5 minutes with no visitor it pauses, so the free database can sleep, and it
+resumes within seconds of the next request. The free server can take about a minute to wake.
+
+## Test logins
+Demo accounts for reviewers. They are not used anywhere else.
+
+| Role | Email | Password |
+|---|---|---|
+| Fan | `demo.fan@example.com` | `KrikbuzzFan#2026` |
+| Admin | `demo.admin@example.com` | `KrikbuzzDemoAdmin#2026` |
+
+The only admin power is `POST /api/matches/demo/simulate` (bowl balls now).
+
+## Feature status
+| Requirement | Status |
+|---|---|
+| M1 Auth and roles | Done |
+| M2 Live feed and scorecard | Done |
+| M3 Realtime and replay | Done |
+| M4 Predictions and leaderboard | Done |
+| M5 Fan chat, rate limit, AI moderation | Done |
+| M6 AI commentary and Ask the match | Done; commentary can arrive after its ball |
+| M7 UI states and accessibility basics | Done; no formal accessibility audit |
+| G1 Two instances with Redis | Done; checked with two local servers, the live link runs one |
+| G2 AI innings summary | Done |
+| Bonus: voice Ask the match | Done, in browsers with speech recognition |
+| Bonus: wicket push notifications, offline scorecard | Not built |
+
+Design, data model and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ![Live match on desktop](docs/screenshots/desktop.png)
 ![Commentary, predictions, ask and leaderboard on a phone](docs/screenshots/mobile.png)
@@ -56,7 +84,7 @@ concurrent fans have been tested.**
 Set the same `REDIS_URL` and `DATABASE_URL` on both. Each instance reads balls from the
 database and sends them to its own fans; chat and commentary are relayed by Redis pub/sub;
 a Redis lock elects the one instance that runs the simulator and commentary, and another
-takes over if it stops. The chat rate limit is shared too. If Redis is unreachable, each
+takes over within a minute if it stops. The chat rate limit is shared too. If Redis is unreachable, each
 instance carries on alone.
 
 ```powershell
@@ -107,3 +135,22 @@ replay, AI fallbacks and the API contract. Database changes are rolled back.
 [API contract](docs/api-contract.md), [architecture](docs/architecture.md),
 [database](docs/database-schema.md), [decisions](docs/decisions.md),
 [testing](docs/testing.md), [deployment](docs/deployment.md)
+
+## AI usage log
+**AI used to build this.** I built it with Claude (Anthropic) as a coding assistant and mentor,
+and Claude wrote most of the application code, tests and documents. I set the goal, constraints
+and working rules, ran the tests and checks on my machine, set up Neon, Render, Vercel, Groq and
+Upstash, deployed, reported what failed, and committed and pushed the changes.
+
+| Date (Dec 2026) | What the AI did | What was checked, and what went wrong |
+|---|---|---|
+| 25 | Read the problem statement, planned cards, wrote the docs skeleton | Plan followed card by card |
+| 26 | Backend, database, auth, scoring, simulator, WebSocket hub | pytest; live 50-client check found balls missing for some fans, fixed |
+| 27 | Predictions, chat, commentary, Ask, frontend | Commentary invented a fielder and field positions; checks made stricter |
+| 27 | Phrase bank and innings summary | A placeholder was read as the word "out"; renamed and re-checked |
+| 27 | Redis scaling, idle pause, documents | Two-server check, live checks |
+
+**AI inside the app.** Groq free tier (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`) for
+commentary, summaries, question classification and moderation. The commentary bank in
+`app/phrases.json` was written by the Groq models, except the wicket lines, written by Claude.
+

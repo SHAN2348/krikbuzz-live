@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.cluster import cluster
-from app.commentary import recently_viewed, run_commentary
+from app.commentary import has_audience, mark_viewed, recently_viewed, run_commentary
 from app.config import get_settings
 from app.realtime import hub
 from app.routes import ask, auth, chat, matches, predictions, ws
@@ -19,12 +19,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     stop = asyncio.Event()
     task = None
     hub.start()
+    mark_viewed(DEMO_ID)  # play straight after a start, until the idle time passes
     await cluster.start(settings.redis_url,
                         watched=lambda: DEMO_ID in hub.rooms or recently_viewed(DEMO_ID))
     if settings.simulator_enabled:
         task = asyncio.create_task(run_simulator(
             stop, settings.sim_ball_interval_seconds, cluster.wake,
-            lambda: cluster.is_leader))
+            lambda: cluster.is_leader and has_audience(DEMO_ID, hub.rooms)))
     narrator = asyncio.create_task(run_commentary(stop, hub, DEMO_ID))
     yield
     stop.set()

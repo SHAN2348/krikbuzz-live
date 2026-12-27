@@ -18,12 +18,15 @@ def find_match(match_id: str, db: Session = Depends(get_db)) -> Match:
     match = db.get(Match, match_id)
     if match is None:
         raise HTTPException(404, "Match not found")
+    commentary.mark_viewed(match.id)  # someone is here: keep the match playing
     return match
 
 
 @router.get("")
 def list_matches(db: Session = Depends(get_db)) -> dict:
-    matches = db.scalars(select(Match).order_by(Match.created_at))
+    matches = list(db.scalars(select(Match).order_by(Match.created_at)))
+    for match in matches:
+        commentary.mark_viewed(match.id)
     return {"matches": [match_service.match_summary(db, m) for m in matches]}
 
 
@@ -35,7 +38,6 @@ def get_match(match: Match = Depends(find_match), db: Session = Depends(get_db))
 @router.get("/{match_id}/balls")
 def get_balls(since: int = Query(0, ge=0), match: Match = Depends(find_match),
               db: Session = Depends(get_db)) -> dict:
-    commentary.mark_viewed(match.id)  # someone is reading: worth spending AI quota
     return {"balls": match_service.balls_since(db, match.id, since)}
 
 
