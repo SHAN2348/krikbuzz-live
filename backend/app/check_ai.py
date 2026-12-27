@@ -1,7 +1,8 @@
 """Check the Groq key and model with two sample messages."""
 import sys
 
-from app.commentary import ai_lines
+from app.ai import ask_ai
+from app.commentary import ai_lines, models
 from app.config import get_settings
 from app.models import Ball
 from app.moderation import moderate
@@ -20,3 +21,7 @@ lines = ai_lines(sample)
 print(f"Commentary: {len(lines)} of {len(sample)} AI lines passed the fact check")
 for line in lines.values():
     print(" ", line)
+
+for model in models():
+    reply = ask_ai("Reply with the single word OK.", "ping", model=model, timeout=15)
+    print(f"Model {model}: {'working' if reply else 'NOT WORKING'}")

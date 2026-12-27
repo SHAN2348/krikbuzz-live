@@ -15,7 +15,8 @@ A demo match (`demo`, two fictional teams) then plays in a loop, one ball every 
 - Live scoreboard and ball-by-ball feed over WebSockets, with replay after a disconnect
 - Over predictions (10 points exact, 3 adjacent) and a leaderboard
 - Fan chat with a 5-per-10-seconds limit and AI moderation
-- AI commentary with a fact check and a labelled template fallback
+- AI commentary with a fact check, an AI-written phrase bank and a template fallback
+- AI innings summary with 3 highlights when an innings ends
 - "Ask the match", including voice input in supporting browsers
 
 ## How it works
@@ -35,7 +36,10 @@ the queued balls, skipping any already replayed. No gaps, no duplicates.
 ### How is the AI stopped from inventing stats?
 - **Ask:** the AI never writes an answer. Rules, or else the AI, only choose which fact is
   being asked; the server computes it from stored balls. Anything else is refused.
-- **Commentary:** the model sees no player names or scores, only placeholders. Lines with
+- **Commentary:** balls are narrated in batches by the model. The free quota is 100 requests a
+  day per model, so when live generation is unavailable a line the AI wrote earlier is picked
+  by the ball's outcome (`app/phrases.json`), with a plain template as the last resort.
+  The model sees no player names or scores, only placeholders. Lines with
   digits, invented names, wrong outcomes or unrecorded details are replaced by a template.
   The word filter is a safety net, not a proof: unusual wording could still slip through.
 
@@ -80,9 +84,9 @@ replay, AI fallbacks and the API contract. Database changes are rolled back.
 
 ## Limits
 - One instance; no Redis scaling.
-- Free AI quota is small: after it runs out, commentary uses templates and chat moderation
-  uses the local word filter.
-- The demo loops; ball history is kept for the last 2 loops.
+- Free AI quota is small: after it runs out, commentary uses the phrase bank and chat
+  moderation uses the local word filter.
+- The demo loops; ball history is kept for the last 100 loops.
 
 ## Docs
 [API contract](docs/api-contract.md), [architecture](docs/architecture.md),

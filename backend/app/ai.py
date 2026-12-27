@@ -23,7 +23,8 @@ def ask_ai(system: str, user: str, *, max_tokens: int = 300, timeout: float = 3.
             URL, timeout=timeout,
             headers={"Authorization": f"Bearer {settings.groq_api_key}"},
             json={"model": model, "temperature": 0.2,
-                  "reasoning_effort": "low", "max_completion_tokens": max_tokens,
+                  "reasoning_effort": "none" if model.startswith("qwen/") else "low",
+                  "max_completion_tokens": max_tokens,
                   "messages": [{"role": "system", "content": system},
                                {"role": "user", "content": user}]},
         )

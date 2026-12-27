@@ -16,7 +16,8 @@ from app.models import Ball, Innings, Match
 from app.scoring import overs_text, run_rate
 
 INTENTS = ("score", "top_scorer", "top_wicket_taker", "player", "sixes", "fours",
-           "extras", "last_wicket", "last_over", "chase", "unsupported")
+           "extras", "last_wicket", "last_over", "chase", "batting_now", "bowling_now",
+           "current_over", "unsupported")
 
 REFUSAL = ("I can't answer that from this match's data. Try the score, top scorer, "
            "top wicket taker, a player's figures, fours, sixes, extras, last wicket, "
@@ -37,6 +38,7 @@ in innings is it last leading left many match maximum me most much name need nee
 out over overs per please rate required run runs score scored scorer second six sixes so
 taken taker takes tell target team the their there this to top total us was we were what
 whats which who whom whose wicket wickets with win what's who's 1st 2nd
+at ball balls crease current it now right strike striker economy
 """.split())
 
 
@@ -82,6 +84,10 @@ def intent_from_rules(question: str, player: str | None, match: Match) -> str | 
     rules = (
         ("last_wicket", r"last wicket|who (was|got) (last )?out"),
         ("last_over", r"last over"),
+        ("batting_now", r"(who|whos|who's)( is| are)?( currently| now)? (batting|at the crease|on strike)|"
+                        r"current (batters?|batsman|batsmen|striker)"),
+        ("bowling_now", r"(who|whos|who's)( is)?( currently| now)? bowling|current bowler"),
+        ("current_over", r"(which|what) over|current over"),
         ("chase", r"target|need(ed)?\b|required|chas|to win"),
         ("top_wicket_taker", r"wicket taker|most wickets|best bowler|top bowler|taken the most"),
         ("top_scorer", r"top scorer|top batter|top batsman|most runs|highest scorer|"
@@ -180,6 +186,17 @@ def compose(intent: str, match: Match, rows: list[tuple[Ball, int]],
                 f"{overs_text(last.score_legal_balls)} overs "
                 f"(run rate {run_rate(last.score_runs, last.score_legal_balls)})")
 
+    latest = everything[-1]
+    if intent == "batting_now":
+        if latest.is_wicket:
+            return (f"{latest.player_out} was out on the last ball; the other batter is "
+                    f"{latest.non_striker if latest.player_out == latest.batter else latest.batter}.")
+        return (f"On the last ball {latest.batter} was facing, with {latest.non_striker} "
+                f"at the other end ({teams[current]}).")
+    if intent == "bowling_now":
+        return f"{latest.bowler} bowled the last ball, to {latest.batter}."
+    if intent == "current_over":
+        return f"Over {latest.over_number} of the {teams[current]} innings: {score_of(current)}."
     if intent == "score":
         wanted = [innings] if innings else [n for n in (1, 2) if by_innings[n]]
         return "; ".join(score_of(n) for n in wanted) + "."
@@ -203,11 +220,13 @@ def compose(intent: str, match: Match, rows: list[tuple[Ball, int]],
         if bat:
             parts.append(f"{plural(bat['runs'], 'run')} from {plural(bat['balls'], 'ball')} "
                          f"({plural(bat['fours'], 'four')}, {plural(bat['sixes'], 'six')}, "
-                         f"{'out' if bat['out'] else 'not out'})")
+                         f"{'out' if bat['out'] else 'not out'}, strike rate "
+                         f"{bat['runs'] * 100 / max(bat['balls'], 1):.1f})")
         bowl = bowling(chosen).get(player)
         if bowl:
             parts.append(f"{plural(bowl['wickets'], 'wicket')} for {plural(bowl['runs'], 'run')} "
-                         f"in {overs_text(bowl['balls'])} overs")
+                         f"in {overs_text(bowl['balls'])} overs "
+                         f"(economy {bowl['runs'] * 6 / max(bowl['balls'], 1):.2f})")
         return f"{player}{where}: {'; '.join(parts)}." if parts else \
             f"{player} has not batted or bowled{where} yet."
     if intent in ("sixes", "fours"):

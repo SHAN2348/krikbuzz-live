@@ -40,7 +40,7 @@ def answer(client, match, question):
     ("Who has taken the most wickets?",
      "Most wickets in this match: J. Arul (12 runs conceded) with 1 wicket."),
     ("How many runs did Rane score?",
-     "A. Rane in this match: 10 runs from 3 balls (1 four, 1 six, out)."),
+     "A. Rane in this match: 10 runs from 3 balls (1 four, 1 six, out, strike rate 333.3)."),
     ("How many extras?", "Extras in this match: 1 (wide 1)."),
     ("How many sixes?", "1 six in this match. Most: A. Rane with 1."),
 ])

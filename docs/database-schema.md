@@ -13,3 +13,6 @@ Code: backend/app/models.py. Change the schema only through a new Alembic migrat
 
 `extra_runs` + `runs_bat` = runs from a delivery. Wides and no-balls are not legal balls.
 Both innings rows of a loop are created when it starts, so fans can predict innings 2 early.
+
+## Migration 0003
+`innings.summary` (JSON, null until written). `balls.commentary_status` also allows 'bank'.

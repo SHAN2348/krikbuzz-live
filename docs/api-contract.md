@@ -52,3 +52,9 @@ POST /api/matches/:id/ask {question (1-300 chars)} -> {"answer", "answerable", "
 No login needed; 10 questions per 10 s per address (429). Answers cover the current match only.
 The server computes every name and number; the AI only picks which fact a free-form
 question is about. Questions the data cannot answer get a fixed refusal (answerable false).
+
+## Innings summaries
+GET /api/matches/:id/summaries -> {"summaries":[{cycle,innings,battingTeam,runs,wickets,
+highlights:[3 strings],source:"ai"|"template"}]}, newest first.
+Commentary `source` can be "ai" (written for this ball), "bank" (written by the AI earlier)
+or "template".

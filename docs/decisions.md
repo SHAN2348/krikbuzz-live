@@ -23,5 +23,6 @@
 | 15 | Word filter, then Groq moderation; stricter local rules if AI fails | reject all chat when AI is down | chat keeps working without accepting obvious abuse |
 | 16 | Commentary on gpt-oss-120b, batches every 30 s, only while watched; model sees placeholders, lines are fact-checked | one call per ball | free quota about 100 requests/day per model; no invented names or numbers |
 | 17 | Ask the match: AI/rules only classify the question; answers built from stored balls | let the LLM write the answer from the data | a model cannot invent a number it never writes |
+| 18 | AI-written phrase bank behind live commentary; second free model as fallback | templates only | 100 requests/day cannot cover every ball live |
 
 AI provider: Groq free tier, openai/gpt-oss-20b. No paid fallback.

@@ -1,0 +1,121 @@
+{
+ "run0": [
+  "The {batter} defends solidly, sending a quiet dot to the bowler.",
+  "The {batter} watches the ball glide past, leaving the tally unchanged.",
+  "With a steady stance, the {batter} ensures the run count stays flat.",
+  "A patient defense by the {batter} results in another empty delivery.",
+  "The {batter} meets the ball with a calm grip, no runs added.",
+  "The {batter} holds firm, delivering a silent contribution to the innings.",
+  "A quiet moment as the {batter} prevents any run from appearing."
+ ],
+ "run1": [
+  "The {batter} nudges the ball gently, earning a single for the side.",
+  "The {batter} pushes the ball forward, securing a modest addition to the tally.",
+  "A swift movement by the {batter} results in a single run added.",
+  "The {batter} guides the ball safely, gifting the team a single.",
+  "A careful push from the {batter} brings a single run to the board.",
+  "The {batter} maneuvers the ball skillfully, earning a solitary run.",
+  "A smooth stroke by the {batter} yields exactly one run for the side.",
+  "A gentle nudge from the {batter} produces a single run for the innings."
+ ],
+ "run2": [
+  "A solid strike from the {batter} results in two valuable runs added.",
+  "The {batter} pushes the ball firmly, securing a double for the side.",
+  "A determined hit by the {batter} brings back two runs to the board.",
+  "The {batter} sends the ball racing, earning a pair of runs.",
+  "A crisp connection from the {batter} yields two runs for the innings.",
+  "The {batter} maneuvers the ball well, adding a double to the tally.",
+  "A clean strike by the {batter} produces exactly two runs for the side.",
+  "The {batter} guides the ball forward, gaining a pair of runs.",
+  "A confident push from the {batter} results in two runs added."
+ ],
+ "run3": [
+  "The {batter} strikes powerfully, gathering three runs for the team.",
+  "A decisive stroke by the {batter} results in a triple for the side.",
+  "The {batter} pushes the ball hard, earning three runs for the innings.",
+  "A strong connection from the {batter} yields a trio of runs added.",
+  "The {batter} sends the ball soaring, collecting three runs for the board.",
+  "The {batter} maneuvers the ball expertly, gaining a triple for the side.",
+  "A powerful hit from the {batter} results in exactly three runs."
+ ],
+ "run4": [
+  "With confidence, the {batter} smashes it, four runs added instantly.",
+  "A powerful hit by the {batter} carries it straight to the boundary.",
+  "The {batter} times it perfectly, the ball sails past the marker.",
+  "A solid connection from the {batter} results in a swift four.",
+  "The {batter} lifts it high, it lands beyond the boundary line.",
+  "A clean strike by the {batter} sends the ball racing for four.",
+  "The {batter} punches it hard, the ball clears the boundary effortlessly."
+ ],
+ "run6": [
+  "With power, the {batter} sends the ball soaring past the marker.",
+  "A thunderous strike by the {batter} results in a huge clearance."
+ ],
+ "wide": [],
+ "noball": [],
+ "legbye": [
+  "The ball brushes the pad, the {batter} runs a leg bye.",
+  "A deflection off the pad allows the {batter} to scamper leg bye.",
+  "The {batter} pads it away, they jog for a leg bye.",
+  "A gentle nudge off the pad grants the {batter} a leg bye.",
+  "The {batter} lets it hit the pad, they sprint for leg bye.",
+  "A soft contact with the pad lets the {batter} take a leg bye.",
+  "The ball glances off the pad, the {batter} runs a leg bye.",
+  "A pad deflection enables the {batter} to collect a leg bye.",
+  "The {batter} pads the ball, they dash for a leg bye.",
+  "A slight pad touch gives the {batter} a quick leg bye."
+ ],
+ "wicket-bowled": [
+  "The {batter} swings, misses, and {out} to a perfect {bowler} delivery.",
+  "A crisp line from {bowler} sees the {batter} {out} cleanly.",
+  "The {batter} misjudges, and {out} comes from {bowler}'s accurate ball.",
+  "With no hesitation, {bowler} sends the {batter} straight {out}.",
+  "The {batter} fails to connect, and {out} follows from {bowler}'s spell.",
+  "A swift motion from {bowler} leaves the {batter} {out} instantly.",
+  "Precision from {bowler} results in the {batter} being {out} immediately.",
+  "The {batter} meets nothing but a clean {out} from {bowler}.",
+  "A flawless ball from {bowler} sends the {batter} straight {out}."
+ ],
+ "wicket-caught": [
+  "A mistimed shot leads to {out} off {bowler} in the air.",
+  "The {batter} misfires, resulting in {out} off {bowler}'s delivery.",
+  "A fleeting glance from the {batter} ends with {out} off {bowler}.",
+  "The {batter} offers a chance, and {out} off {bowler} follows.",
+  "A soft touch from the {batter} results in {out} off {bowler}.",
+  "The {batter} fails to control, leading to {out} off {bowler}.",
+  "A brief contact sees the {batter} {out} off {bowler}.",
+  "The {batter} sends a whisper, and {out} off {bowler} ensues."
+ ],
+ "wicket-lbw": [
+  "The {batter} misjudges, and {out} comes from {bowler}'s straight delivery.",
+  "A solid line from {bowler} results in {out} for the {batter}.",
+  "The {batter} blocks, but {out} is given by {bowler}'s accurate ball.",
+  "A missed connection sees the {batter} {out} via {bowler}'s delivery.",
+  "The {batter} fails to evade, leading to {out} from {bowler}.",
+  "A direct hit from {bowler} leaves the {batter} {out} instantly.",
+  "The {batter} cannot avoid, and {out} follows from {bowler}.",
+  "A perfect line from {bowler} results in {out} for the {batter}.",
+  "The {batter} is trapped, and {out} comes from {bowler}'s spell.",
+  "A clean strike from {bowler} sees the {batter} {out} immediately."
+ ],
+ "wicket-run out": [
+  "The {batter} hesitates, and {out} off {bowler} as they scramble.",
+  "A slow decision leads to {out} off {bowler} during the run.",
+  "The {batter} miscalculates, resulting in {out} off {bowler}'s quick finish.",
+  "A rushed attempt sees the {batter} {out} off {bowler} promptly.",
+  "The {batter} stumbles, and {out} off {bowler} follows swiftly.",
+  "A delayed sprint causes {out} off {bowler} for the {batter}.",
+  "The {batter} falters, leading to {out} off {bowler} in the dash.",
+  "A nervous dash ends with {out} off {bowler} for the {batter}.",
+  "The {batter} missteps, and {out} off {bowler} is inevitable.",
+  "A frantic run results in {out} off {bowler} for the {batter}."
+ ],
+ "wicket-stumped": [
+  "The {batter} overreaches, resulting in {out} off {bowler} instantly.",
+  "The {batter} misjudges, and {out} off {bowler} follows quickly.",
+  "A daring step results in {out} off {bowler} at the wickets.",
+  "The {batter} pushes forward, leading to {out} off {bowler} promptly.",
+  "A reckless advance sees the {batter} {out} off {bowler} immediately.",
+  "The {batter} lunges, and {out} off {bowler} comes without hesitation."
+ ]
+}

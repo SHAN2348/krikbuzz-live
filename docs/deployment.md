@@ -23,3 +23,7 @@ Raise the interval to stretch it.
 1. Import the GitHub repo, set Root Directory to `frontend` (preset: Vite). No env variables needed.
 2. On Render set `CORS_ORIGINS=http://localhost:5173,https://<your-app>.vercel.app` (no trailing slash).
 3. `VITE_API_URL` overrides the backend address (default: the Render URL).
+
+## Migrations
+Render does not run them. Run `alembic upgrade head` against Neon BEFORE pushing code
+that needs a new column (0003 adds innings.summary).

@@ -44,8 +44,11 @@ def moderate(text: str) -> tuple[bool, str]:
     """(allowed, who decided)"""
     if blocked_locally(text):
         return False, "local"
-    reply = ask_ai(SYSTEM, json.dumps({"message": text}), max_tokens=200, timeout=2.5)
-    verdict = (reply or "").strip(" .\n\"'").upper()
-    if verdict in ("ALLOW", "BLOCK"):
-        return verdict == "ALLOW", "ai"
+    # the second model has its own daily quota; it is used when the first is spent
+    for model in (None, "qwen/qwen3.8-27b"):
+        reply = ask_ai(SYSTEM, json.dumps({"message": text}), max_tokens=200, timeout=2.5,
+                       model=model)
+        verdict = (reply or "").strip(" .\n\"'").upper()
+        if verdict in ("ALLOW", "BLOCK"):
+            return verdict == "ALLOW", "ai"
     return LINK.search(normalise(text)) is None, "local"

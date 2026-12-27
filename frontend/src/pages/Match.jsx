@@ -4,7 +4,7 @@ import { api, errorText } from '../api'
 import { useAuth } from '../auth'
 import Ask from '../components/Ask'
 import Chat from '../components/Chat'
-import Commentary from '../components/Commentary'
+import Commentary, { InningsSummary } from '../components/Commentary'
 import Leaderboard from '../components/Leaderboard'
 import Loading from '../components/Loading'
 import Predict from '../components/Predict'
@@ -60,7 +60,12 @@ export default function Match() {
           : tab === 'leaderboard' ? <Leaderboard matchId={matchId} balls={balls} />
           : tab === 'chat' ? <Chat matchId={matchId} messages={chat} />
           : tab === 'ask' ? <Ask matchId={matchId} />
-          : <Commentary balls={balls} />}
+          : (
+            <>
+              <InningsSummary matchId={matchId} balls={balls} />
+              <Commentary balls={balls} />
+            </>
+          )}
       </div>
     </div>
   )

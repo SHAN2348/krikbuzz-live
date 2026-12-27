@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: CARD 13 - Contract tests and README (awaiting verification)
+Current phase: Fix round A - AI gaps and innings summary G2 (awaiting verification)
 Branch: main | Last commit: see `git log --oneline`
 
 ## Cards
@@ -25,6 +25,7 @@ Deferred: bonus (only if time remains), Redis scaling, innings summary.
 | 26 Dec | 01 | pytest (3), Neon check, health on Windows | pass |
 | 26 Dec | 03 | auth and role tests (11 total) | pass |
 | 26 Dec | 02 | migration on Neon, pytest (6), alembic check | pass |
+| 27 Dec | 14 | ws_check on live: 50 fans, 10/10 balls, 25 ms spread, clean replay | pass |
 | 27 Dec | 10 | pytest (98) on Neon; ask verified on the live link | pass |
 | 27 Dec | 09 | pytest (78) on Neon; AI commentary seen on the live link | pass |
 | 27 Dec | 08 | pytest (58) on Neon, real Groq ALLOW/BLOCK | pass |
@@ -35,4 +36,4 @@ Frontend: https://krikbuzz-live-global.vercel.app
 26 Dec: ws_check with 50 fans passed (2.50 s per ball, 54 ms spread, clean replay).
 
 ## Exact next task
-Run tests, commit and push CARD 13. Then CARD 14 (live 50-fan re-check) and 15 (submission).
+Migrate (0003), make phrases, push. Then G1 Redis, then PWA and wicket notifications, then submit.

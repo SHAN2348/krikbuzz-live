@@ -11,6 +11,7 @@ import json
 import logging
 import re
 import time
+from pathlib import Path
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -19,9 +20,11 @@ from app.ai import ask_ai
 from app.config import get_settings
 from app.database import get_engine
 from app.models import Ball
+from app.services.summary_service import summarise
 
 log = logging.getLogger("uvicorn.error")
 
+PHRASES_FILE = Path(__file__).with_name("phrases.json")
 BATCH = 15          # newest balls sent to the AI in one request
 WATCH_SECONDS = 60  # a REST reader counts as watching for this long
 
@@ -137,11 +140,41 @@ def template_line(ball: Ball) -> str:
     return f"{start}: {words.get(ball.runs_bat, f'{ball.runs_bat} runs.')}"
 
 
+def models() -> list[str]:
+    return [m.strip() for m in get_settings().groq_commentary_model.split(",") if m.strip()]
+
+
+def outcome_key(ball: Ball) -> str:
+    if ball.is_wicket:
+        return f"wicket-{ball.dismissal}"
+    return ball.extra_type or f"run{ball.runs_bat}"
+
+
+def load_phrases() -> dict[str, list[str]]:
+    """Lines the AI wrote earlier (python -m app.make_phrases). Missing file = none."""
+    try:
+        return json.loads(PHRASES_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def bank_line(ball: Ball, phrases: dict[str, list[str]]) -> str | None:
+    lines = phrases.get(outcome_key(ball), [])
+    for offset in range(len(lines)):  # first one that is true for this exact ball
+        line = lines[(ball.seq + offset) % len(lines)]
+        if is_faithful(line, ball):
+            return fill(line, ball)
+    return None
+
+
 def ai_lines(balls: list[Ball]) -> dict[int, str]:
     """seq -> checked line. Empty if the AI is unavailable or answers badly."""
-    reply = ask_ai(SYSTEM, json.dumps([facts(b) for b in balls]),
-                   model=get_settings().groq_commentary_model, max_tokens=1500, timeout=20)
-    if reply is None:
+    payload = json.dumps([facts(b) for b in balls])
+    for model in models():
+        reply = ask_ai(SYSTEM, payload, model=model, max_tokens=1500, timeout=20)
+        if reply is not None:
+            break
+    else:
         return {}
     try:
         # tolerate code fences or chatter around the JSON object
@@ -186,18 +219,26 @@ def narrate(db: Session, match_id: str, use_ai: bool) -> list[dict]:
     else:
         work = backlog
     events = []
+    phrases = load_phrases()
     for ball in sorted(work, key=lambda b: b.seq):
-        line = lines.get(ball.seq)
-        event = save(db, ball, line or template_line(ball), "ai" if line else "template")
+        if line := lines.get(ball.seq):
+            source = "ai"  # written for this ball just now
+        elif line := bank_line(ball, phrases):
+            source = "bank"  # written by the AI earlier, picked by the ball data
+        else:
+            line, source = template_line(ball), "template"
+        event = save(db, ball, line, source)
         if event:
             events.append(event)
     db.commit()
     return events
 
 
-def _tick(match_id: str, use_ai: bool) -> list[dict]:
+def _tick(match_id: str, use_ai: bool, watched: bool) -> list[dict]:
     with Session(get_engine(), expire_on_commit=False) as db:
-        return narrate(db, match_id, use_ai)
+        events = narrate(db, match_id, use_ai)
+        summarise(db, match_id, models() if watched else [])
+        return events
 
 
 async def run_commentary(stop: asyncio.Event, hub, match_id: str) -> None:
@@ -211,7 +252,7 @@ async def run_commentary(stop: asyncio.Event, hub, match_id: str) -> None:
             use_ai = watched and loop.time() >= next_ai
             if use_ai:
                 next_ai = loop.time() + interval
-            for event in await asyncio.to_thread(_tick, match_id, use_ai):
+            for event in await asyncio.to_thread(_tick, match_id, use_ai, watched):
                 hub.broadcast(event["matchId"], event)
         except Exception as exc:  # commentary must never take the server down
             log.error("Commentary failed: %s", type(exc).__name__)

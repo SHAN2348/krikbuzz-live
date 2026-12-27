@@ -9,6 +9,7 @@ from app.deps import require_admin
 from app.models import Innings, Match, User
 from app.realtime import hub
 from app.services import match_service
+from app.services.summary_service import latest_summaries
 
 router = APIRouter(prefix="/api/matches", tags=["matches"])
 
@@ -52,3 +53,9 @@ def simulate(body: SimulateIn | None = None, match: Match = Depends(find_match),
         messages.append(match_service.ball_message(ball, db.get(Innings, ball.innings_id)))
     hub.notify()
     return {"balls": messages}
+
+
+@router.get("/{match_id}/summaries")
+def get_summaries(match: Match = Depends(find_match), db: Session = Depends(get_db)) -> dict:
+    """Highlights of finished innings, newest first."""
+    return {"summaries": latest_summaries(db, match.id)}

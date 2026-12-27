@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, ForeignKey, Index, MetaData, String, UniqueConstraint, func, text,
+    JSON, CheckConstraint, DateTime, ForeignKey, Index, MetaData, String, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -61,6 +61,7 @@ class Innings(Base):
     wickets: Mapped[int] = mapped_column(server_default=text("0"))
     legal_balls: Mapped[int] = mapped_column(server_default=text("0"))
     completed: Mapped[bool] = mapped_column(server_default=text("false"))
+    summary: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # written when completed
 
 
 class Ball(Base):
@@ -70,7 +71,7 @@ class Ball(Base):
         Index("ix_balls_innings_over", "innings_id", "over_number"),
         CheckConstraint("extra_type in ('wide','noball','bye','legbye')", name="extra_type"),
         CheckConstraint("runs_bat >= 0 and extra_runs >= 0", name="runs"),
-        CheckConstraint("commentary_status in ('pending','ai','template')", name="commentary_status"),
+        CheckConstraint("commentary_status in ('pending','ai','bank','template')", name="commentary_status"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     match_id: Mapped[str] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"))
